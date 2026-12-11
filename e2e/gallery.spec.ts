@@ -207,6 +207,57 @@ test('menu: keyboard opens it, arrows move, Escape returns focus to the button',
   await expect(trigger).toBeFocused();
 });
 
+test('one shared menu: it opens on the row pressed, shows that row, and Escape gives focus back to its button', async ({
+  page,
+}) => {
+  await open(page, 'light');
+  const second = page.getByRole('button', {
+    name: '「合成会话二」的菜单',
+  });
+  const third = page.getByRole('button', {
+    name: '「合成会话三」的菜单',
+  });
+  await second.click();
+  const menu = page.getByRole('menu', {
+    name: '合成会话二',
+  });
+  await expect(menu).toBeVisible();
+  await expect(second).toHaveAttribute(
+    'aria-expanded',
+    'true',
+  );
+  // 贴在被点的那一行的按钮旁：右缘对齐，上下紧挨着。
+  const at = await second.boundingBox();
+  const box = await menu.boundingBox();
+  expect(at && box).toBeTruthy();
+  if (at && box) {
+    expect(
+      Math.abs(box.x + box.width - (at.x + at.width)),
+    ).toBeLessThan(2);
+    expect(
+      Math.abs(box.y - (at.y + at.height)) < 12 ||
+        Math.abs(box.y + box.height - at.y) < 12,
+    ).toBe(true);
+  }
+  await expect(
+    page.getByRole('menuitemcheckbox', {
+      name: '收这个会话的新消息',
+    }),
+  ).toBeFocused();
+  // 点同一个按钮是关，不是关了又开。
+  await second.click();
+  await expect(menu).toBeHidden();
+  // 换一行：同一个菜单换到那一行上。
+  await third.focus();
+  await page.keyboard.press('Enter');
+  await expect(
+    page.getByRole('menu', { name: '合成会话三' }),
+  ).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('menu')).toBeHidden();
+  await expect(third).toBeFocused();
+});
+
 test('segmented is a radio group: arrows pick the next option', async ({
   page,
 }) => {

@@ -6,6 +6,7 @@ import {
   Bookmark,
   ChevronDown,
   Copy,
+  Ellipsis,
   ExternalLink,
   Languages,
   ListFilter,
@@ -42,6 +43,7 @@ import {
   DialogTrigger,
 } from '../src/Dialog.tsx';
 import {
+  AnchoredMenu,
   Menu,
   MenuCheckboxItem,
   MenuContent,
@@ -55,6 +57,7 @@ import {
   MenuSubContent,
   MenuSubTrigger,
   MenuTrigger,
+  useAnchoredMenu,
 } from '../src/Menu.tsx';
 import {
   Popover,
@@ -165,6 +168,9 @@ export function Menus({ box }: Box) {
           </MenuContent>
         </Menu>
       </Row>
+      <Row name='一列共用的菜单'>
+        <SharedMenu box={box} />
+      </Row>
       <Row name='右键菜单'>
         <ContextMenu modal={false}>
           <ContextMenuTrigger asChild>
@@ -194,6 +200,59 @@ export function Menus({ box }: Box) {
         </ContextMenu>
       </Row>
     </Section>
+  );
+}
+
+const CHATS = ['合成会话一', '合成会话二', '合成会话三'];
+
+/** 一列三行只挂一个菜单：点哪一行的 ⋯ 就贴到哪一行，内容按那一行算。 */
+function SharedMenu({ box }: Box) {
+  const menu = useAnchoredMenu<string>();
+  const [on, setOn] = useState<Record<string, boolean>>({});
+  const key = menu.at?.key;
+  return (
+    <ul className='m-0 w-full max-w-[360px] list-none p-0'>
+      {CHATS.map((chat) => (
+        <li
+          key={chat}
+          className='flex items-center justify-between py-1'
+        >
+          {chat}
+          <IconButton
+            label={`「${chat}」的菜单`}
+            aria-haspopup='menu'
+            aria-expanded={key === chat}
+            onPointerDown={menu.press}
+            onClick={(e) =>
+              menu.toggle(e.currentTarget, chat)
+            }
+          >
+            <Ellipsis />
+          </IconButton>
+        </li>
+      ))}
+      <AnchoredMenu menu={menu} modal={false}>
+        <MenuContent
+          container={box}
+          align='end'
+          aria-label={key}
+          aria-labelledby={undefined}
+        >
+          <MenuCheckboxItem
+            checked={key !== undefined && on[key] === true}
+            onCheckedChange={(v) => {
+              if (key) setOn({ ...on, [key]: v });
+            }}
+          >
+            收这个会话的新消息
+          </MenuCheckboxItem>
+          <MenuItem>
+            <ExternalLink />
+            在站点里打开
+          </MenuItem>
+        </MenuContent>
+      </AnchoredMenu>
+    </ul>
   );
 }
 
