@@ -8,6 +8,12 @@ import { Button } from '../src/Button.tsx';
 import { Checkbox } from '../src/Checkbox.tsx';
 import { Combobox } from '../src/Combobox.tsx';
 import { Field, Input } from '../src/Input.tsx';
+import {
+  AnchoredMenu,
+  MenuContent,
+  MenuItem,
+  useAnchoredMenu,
+} from '../src/Menu.tsx';
 import { Toaster } from '../src/Toast.tsx';
 import { toasts } from '../src/toasts.ts';
 
@@ -221,4 +227,58 @@ test('combobox: arrows open the list, Enter picks, Escape closes, Backspace pops
   expect(pop).toHaveBeenCalledTimes(1);
   key('x');
   expect(pick).toHaveBeenCalledTimes(1);
+});
+
+function Page({ shown }: { shown: boolean }) {
+  const menu = useAnchoredMenu<string>();
+  return h(
+    'div',
+    null,
+    shown
+      ? h(
+          'button',
+          {
+            type: 'button',
+            id: 'row',
+            onClick: (e: { currentTarget: HTMLElement }) =>
+              menu.toggle(e.currentTarget, 'a'),
+          },
+          'row',
+        )
+      : null,
+    h(AnchoredMenu<string>, {
+      menu,
+      modal: false,
+      // biome-ignore lint/correctness/noChildrenProp: createElement types a generic component's children as a prop
+      children: h(
+        MenuContent,
+        { 'aria-label': 'm' },
+        h(MenuItem, null, 'item'),
+      ),
+    }),
+  );
+}
+
+test('a shared menu closes when the element it sticks to leaves the page', async () => {
+  Object.assign(HTMLElement.prototype, {
+    showPopover: () => {},
+    hidePopover: () => {},
+  });
+  const el = render(h(Page, { shown: true }));
+  await act(async () =>
+    el.querySelector<HTMLElement>('#row')?.click(),
+  );
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[role="menu"]'),
+    ).not.toBeNull(),
+  );
+  await act(async () =>
+    root?.render(h(Page, { shown: false })),
+  );
+  await vi.waitFor(() =>
+    expect(
+      document.querySelector('[role="menu"]'),
+    ).toBeNull(),
+  );
 });

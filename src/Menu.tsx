@@ -9,6 +9,7 @@ import {
   type ReactNode,
   useCallback,
   useContext,
+  useEffect,
   useLayoutEffect,
   useMemo,
   useRef,
@@ -357,9 +358,22 @@ export function AnchoredMenu<K>({
 }) {
   const anchor = menu.at?.anchor ?? null;
   const last = useRef<HTMLElement | null>(null);
+  const { close } = menu;
   useLayoutEffect(() => {
     if (anchor) last.current = anchor;
   }, [anchor]);
+  // 贴着的那个元素从页面上没了（列表重读、行被卸掉）：菜单没处可贴，关上，不留在原位。
+  useEffect(() => {
+    if (!anchor) return;
+    const watch = new MutationObserver(() => {
+      if (!anchor.isConnected) close();
+    });
+    watch.observe(document.body, {
+      childList: true,
+      subtree: true,
+    });
+    return () => watch.disconnect();
+  }, [anchor, close]);
   return (
     <M.Root
       open={anchor !== null}
