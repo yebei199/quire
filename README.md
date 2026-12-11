@@ -1,0 +1,64 @@
+# quire
+
+React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, Dialog (centre, bottom sheet, side), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, Switch, Checkbox, Badge, Pill, Avatar, Card, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
+
+Each component is its own module (no barrel file). Components are TypeScript source (`.tsx`), so your bundler compiles them; there is no build step and no npm release.
+
+## Use
+
+Quire is a git dependency pinned to a commit, the same way you would pin any unpublished library:
+
+```json
+{
+  "dependencies": {
+    "quire": "github:yebei199/quire#<commit-sha>"
+  }
+}
+```
+
+Peer dependencies: `react`, `react-dom`, `tailwindcss` (v4).
+
+```tsx
+import { Button } from 'quire/Button';
+import {
+  Dialog,
+  DialogContent,
+  DialogTrigger,
+} from 'quire/Dialog';
+import { toast } from 'quire/toasts';
+```
+
+Tokens (colours, fonts, control heights, radii, shadows, animations, the `focus-ring` utility) are a Tailwind CSS file. Import it right after Tailwind in your stylesheet:
+
+```css
+@import "tailwindcss";
+@import "quire/tokens.css";
+```
+
+To change a token (the font stack, the accent colour, a radius), redeclare it after the import, for example `@theme { --font-sans: "Inter", system-ui, sans-serif; }`; the default font is the system stack.
+
+The file carries `@source`, so Tailwind scans the components for the utilities they use. The dark palette applies under `[data-theme="dark"]` on an ancestor (usually `<html>`); the light palette under `[data-theme="light"]`. Set the attribute yourself, for example from `prefers-color-scheme`; `examples/main.tsx` shows one way.
+
+`quire/layer` (`LayerRoot`) tells popups where to portal when they must sit inside a top-layer element such as a fullscreen player.
+
+## Gallery
+
+`examples/` draws every component in every variant and state (hover, keyboard focus and pressed are forced over CDP). It is also what the Playwright tests run against.
+
+```sh
+bun install
+bun run gallery      # http://127.0.0.1:5194/  (?split=1 shows both themes; ?open=menu|select|popover|tooltip|dialog|sheet|toast|speed|side)
+bun run e2e          # min font size, axe WCAG AA, overflow, keyboard behaviour; QUIRE_SHOTS=<dir> saves screenshots
+```
+
+Set `PLAYWRIGHT_CHROME` to a local Chrome binary to use it instead of Playwright's Chromium.
+
+## Development
+
+```sh
+bun run typecheck
+bun run lint
+bun run test
+```
+
+MIT licensed.

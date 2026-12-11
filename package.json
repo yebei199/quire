@@ -1,0 +1,81 @@
+{
+  "name": "quire",
+  "version": "0.0.0",
+  "description": "React UI primitives on Radix and Tailwind: buttons, menus, popovers, dialogs, selects, comboboxes, tabs, inputs, toasts, with light and dark design tokens.",
+  "license": "MIT",
+  "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/yebei199/quire.git"
+  },
+  "exports": {
+    "./Avatar": "./src/Avatar.tsx",
+    "./Badge": "./src/Badge.tsx",
+    "./Button": "./src/Button.tsx",
+    "./Card": "./src/Card.tsx",
+    "./Checkbox": "./src/Checkbox.tsx",
+    "./Combobox": "./src/Combobox.tsx",
+    "./ContextMenu": "./src/ContextMenu.tsx",
+    "./Dialog": "./src/Dialog.tsx",
+    "./Input": "./src/Input.tsx",
+    "./Menu": "./src/Menu.tsx",
+    "./NumberField": "./src/NumberField.tsx",
+    "./OptionRow": "./src/OptionRow.tsx",
+    "./Popover": "./src/Popover.tsx",
+    "./Pressable": "./src/Pressable.tsx",
+    "./ScrollArea": "./src/ScrollArea.tsx",
+    "./Segmented": "./src/Segmented.tsx",
+    "./Select": "./src/Select.tsx",
+    "./Separator": "./src/Separator.tsx",
+    "./Skeleton": "./src/Skeleton.tsx",
+    "./Spinner": "./src/Spinner.tsx",
+    "./Switch": "./src/Switch.tsx",
+    "./Tabs": "./src/Tabs.tsx",
+    "./Toast": "./src/Toast.tsx",
+    "./Tooltip": "./src/Tooltip.tsx",
+    "./cn": "./src/cn.ts",
+    "./layer": "./src/layer.tsx",
+    "./snap": "./src/snap.ts",
+    "./toasts": "./src/toasts.ts",
+    "./tokens.css": "./src/tokens.css"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p .",
+    "lint": "biome ci . && oxlint --type-aware --deny-warnings",
+    "format": "biome check --write .",
+    "test": "vitest run",
+    "gallery": "vite --config vite.config.ts",
+    "e2e": "playwright test"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5"
+  },
+  "dependencies": {
+    "class-variance-authority": "^0.7.1",
+    "clsx": "^2.1.1",
+    "lucide-react": "^1.72.0",
+    "radix-ui": "^1.8.4",
+    "tailwind-merge": "^3.7.3"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.66.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^26.6.6",
+    "@types/react": "^19.3.0",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "happy-dom": "^21.0.4",
+    "oxlint": "1.97.0",
+    "oxlint-tsgolint": "^7.0.2009",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,3 @@
+/* 使用方的样式入口：Tailwind，再引入 quire 的 token（tokens.css 自带 @source，扫到组件用到的 utility）。 */
+@import "tailwindcss";
+@import "../src/tokens.css";

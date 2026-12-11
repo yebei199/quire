@@ -1,0 +1,145 @@
+/* quire 的设计 token：颜色、字、尺寸、圆角，深浅两套。用它的样式表在 @import "tailwindcss" 之后引入这一份；
+   @source 让 Tailwind 扫到本包组件用到的 utility。 */
+@source "./";
+
+/*
+ * 书页配色：米色桌面上放纸页，暗色是深棕。正文对比度按纸色计算均 ≥ 4.5:1。
+ */
+@theme {
+  /* 默认是系统字体栈；要换字体，在使用方的样式里覆盖 --font-sans。 */
+  --font-sans:
+    system-ui, -apple-system, BlinkMacSystemFont,
+    "Segoe UI", "PingFang SC", "Microsoft YaHei",
+    "Noto Sans CJK SC", sans-serif;
+  --font-mono:
+    ui-monospace, "SF Mono", "JetBrains Mono", Menlo,
+    Consolas, "DejaVu Sans Mono", monospace;
+  --color-desk: #e7e2d6;
+  --color-paper: #fbf8f1;
+  --color-margin: #f1ece0;
+  --color-ink: #2b2620;
+  --color-ink-2: #4f483d;
+  --color-ink-3: #6b6352;
+  --color-line: #e3ddcf;
+  --color-accent: #2f5d8a;
+  --color-mark: #f0d98c;
+  /* 选中条目的书签带：荧光笔那一族的深赭，在纸上够得着 3:1。 */
+  --color-ribbon: #a2761a;
+  --color-warn: #86590d;
+  /* 好、坏（设置里的状态）：和 warn 同样够得着 4.5:1，不单靠颜色，旁边写着字。 */
+  --color-ok: #2f6b2a;
+  --color-bad: #a3332a;
+
+  /* 尺寸一律用 px：挂在别人页面上时 rem 按宿主页的 <html> 字号算，宿主页把它设小，整页会缩小。 */
+  --spacing: 4px;
+  --text-xs: 12px;
+  --text-sm: 14px;
+  --text-base: 16px;
+  --text-lg: 18px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-3xl: 30px;
+  --radius-xs: 2px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+  --radius-2xl: 16px;
+  /* 纸页（条目、页头、筛选栏、浮窗）的圆角：宽屏上每张纸一个圆角，手机上贴边不圆。 */
+  --radius-sheet: 14px;
+}
+
+/*
+ * 深浅：data-theme（由使用方写上；跟随系统时按 prefers-color-scheme 算好再写），写在
+ * <html> 上，或写在挂载点的那一层上；原生控件、滚动条跟着用同一套（color-scheme），不随宿主页。
+ */
+[data-theme="light"] {
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  color-scheme: dark;
+  --color-desk: #1a1410;
+  --color-paper: #251d17;
+  --color-margin: #2e241c;
+  --color-ink: #ece2d2;
+  --color-ink-2: #cfc1ab;
+  --color-ink-3: #ab9a82;
+  --color-line: #3b2f25;
+  /* 暗色的强调色（链接、焦点环、主按钮）：低彩度、色相偏向紫灰的蓝（oklch 0.77 0.045 268），在暖棕的纸上不显得冷、不刺眼，
+     和琥珀色的选中、折起、注意分得开；纸上 8.0:1、桌面 8.8:1、边栏 7.3:1。 */
+  --color-accent: #a8b4d2;
+  --color-mark: #6b5220;
+  --color-ribbon: #d8aa45;
+  --color-warn: #e0a84e;
+  --color-ok: #9fd18a;
+  --color-bad: #f0a093;
+}
+
+/*
+ * 控件的尺寸、圆角、影、动效：组件库的基础件只用这里的名字，不另写数。
+ * 高度三档：sm 32（紧凑的表头、行内）、默认 40（宽屏）、lg 44（触屏够得着的下限）；
+ * 粗指针（pointer-coarse）上 sm 与默认都长到 44。
+ * 圆角四级加胶囊：tight 4（勾选框、键帽）、control 8（输入框、菜单里的一项）、float 12（菜单、浮层、提示）、
+ * sheet 14（纸页、浮窗）；按钮、分段、标签是 rounded-full。浮层里的项 = 外层圆角 − 内边距（12 − 4 = 8）。
+ * 影三级，墨色的影（--color-shade 随深浅换，深色下是近黑）：lift 给槽里浮起的一小块（选中的分段、开关的圆钮），
+ * float 给浮在正文上的小东西（浮着的操作胶囊、「最早没读的」、提示），pop 给弹出、盖住页面的（菜单、下拉、浮层、浮窗、轻提示）。
+ */
+@theme {
+  --color-shade: rgb(43 38 32 / 0.45);
+  --spacing-control-sm: 32px;
+  --spacing-control: 40px;
+  --spacing-control-lg: 44px;
+  --radius-tight: 4px;
+  --radius-control: 8px;
+  --radius-float: 12px;
+  --shadow-lift: 0 1px 3px var(--color-shade);
+  --shadow-float: 0 6px 20px -8px var(--color-shade);
+  --shadow-pop: 0 12px 32px -12px var(--color-shade);
+  --ease-snap: cubic-bezier(0.2, 0, 0, 1);
+  --animate-pop: pop 140ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-rise: rise 220ms cubic-bezier(0.2, 0, 0, 1);
+  --animate-fade: fade 140ms ease-out;
+  --animate-shimmer: shimmer 1.6s ease-in-out infinite;
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+  @keyframes rise {
+    from {
+      transform: translateY(100%);
+    }
+  }
+  @keyframes fade {
+    from {
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    50% {
+      opacity: 0.55;
+    }
+  }
+}
+
+[data-theme="dark"] {
+  --color-shade: rgb(0 0 0 / 0.7);
+}
+
+/* 唯一的焦点环：键盘聚焦时 2px 强调色描边、离开 2px。包着原生控件的（label 套 input）用 focus-ring-within。
+   --ring 换环的颜色，只给画在画面上的控件（Button 的 media：强调色在黑的画面上看不清，换成白）。 */
+@utility focus-ring {
+  &:focus-visible {
+    outline: 2px solid var(--ring, var(--color-accent));
+    outline-offset: 2px;
+  }
+}
+@utility focus-ring-within {
+  &:has(:focus-visible) {
+    outline: 2px solid var(--ring, var(--color-accent));
+    outline-offset: 2px;
+  }
+}
