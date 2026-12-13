@@ -125,6 +125,7 @@ const OPENED = [
   ['toast', 'status'],
   ['speed', 'dialog'],
   ['side', 'dialog'],
+  ['panel', 'dialog'],
 ] as const;
 
 for (const [view, viewport] of Object.entries(VIEWPORTS))

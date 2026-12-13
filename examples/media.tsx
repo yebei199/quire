@@ -1,8 +1,9 @@
-// 组件库样本页：画在视频上的控件（Button、IconButton 的 media）、一列挑一个（OptionRow）、贴右边的一栏（Dialog 的 side）
-// 与弹出层挂在哪（LayerRoot）。黑底那块当作画面：它包着 LayerRoot，里面「倍速」的浮层挂在它身上（全屏的播放器就是这样，
-// 它进了顶层，挂在 body 的浮层会画在它后面）。?open=speed 让浮层开着，?open=side 让右边一栏开着。
+// 组件库样本页：画在视频上的控件（Button、IconButton 的 media）、一列挑一个（OptionRow）、贴右边的一栏（Dialog 的 side）、
+// 从右边滑进来读长文的一栏（Dialog 的 panel，不盖住页面）与弹出层挂在哪（LayerRoot）。黑底那块当作画面：它包着 LayerRoot，里面「倍速」的浮层挂在它身上（全屏的播放器就是这样，
+// 它进了顶层，挂在 body 的浮层会画在它后面）。?open=speed 让浮层开着，?open=side 让右边一栏开着，?open=panel 让读长文的一栏开着。
 
 import {
+  BookOpen,
   Captions,
   ListVideo,
   Maximize,
@@ -155,6 +156,46 @@ export function Media({
           </DialogContent>
         </Dialog>
       </Row>
+      <Row name='读一篇长文'>
+        <Dialog
+          modal={false}
+          {...(OPEN === 'panel' ? { open: true } : {})}
+        >
+          <DialogTrigger asChild>
+            <Button>
+              <BookOpen />
+              读文稿
+            </Button>
+          </DialogTrigger>
+          <DialogContent
+            container={box}
+            place='panel'
+            onInteractOutside={(e) => e.preventDefault()}
+          >
+            <DialogHeader
+              title='合成的一篇文稿'
+              description='来源：转录（日语）'
+              closeLabel='关闭'
+            />
+            <DialogBody
+              tabIndex={0}
+              className='flex flex-col gap-4 text-ink'
+            >
+              {PARAGRAPHS.map((p) => (
+                <p key={p} className='m-0 leading-relaxed'>
+                  {p}
+                </p>
+              ))}
+            </DialogBody>
+          </DialogContent>
+        </Dialog>
+      </Row>
     </Section>
   );
 }
+
+const PARAGRAPHS = Array.from(
+  { length: 12 },
+  (_, i) =>
+    `第 ${i + 1} 段：面板从右边滑进来，列表留在原处，读到哪里滚到哪里；Esc 或右上角的关闭收起它。`,
+);

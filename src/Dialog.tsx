@@ -1,6 +1,8 @@
 // 浮窗（Radix Dialog）：盖住页面、焦点锁在里面、Esc 与点遮罩关上、关上后焦点还给打开它的元素、开着时页面不滚。
-// 三种摆法：center（宽屏正中一张纸，手机上占满整屏）、sheet（贴底的面板，手机上换页面、筛选；最高 88vh，
-// 顶上一道 36×4 的抓手）与 side（贴右边的一栏，440px 宽、满高：看着画面挑一样，如播放器的选集）。关闭一律是右上角 44px 的 ×（名字给读屏）。
+// 四种摆法：center（宽屏正中一张纸，手机上占满整屏）、sheet（贴底的面板，手机上换页面、筛选；最高 88vh，
+// 顶上一道 36×4 的抓手）、side（贴右边的一栏，440px 宽、满高：看着画面挑一样，如播放器的选集）与 panel（从右边滑进来的
+// 一栏，宽到能读长文，size 定多宽、满高；手机上占满整屏：读一篇长文，列表留在原处）。panel 常配 Dialog 的
+// modal={false}：没有遮罩，页面照常能滚、能点，Esc 照样关上；里面只有文字的 DialogBody 给 tabIndex={0}，键盘 Tab 得进去滚。关闭一律是右上角 44px 的 ×（名字给读屏）。
 // 结构：DialogHeader（标题、可选的说明、右上角关闭）、DialogBody（自己滚，data-scroller）、DialogFooter（操作靠右；
 // 面板里贴在底边）。标题一定要有（读屏念它）；不想显示就给 DialogTitle 加 sr-only。
 import {
@@ -28,6 +30,8 @@ const content = cva(
         sheet:
           'inset-x-0 bottom-0 max-h-[88vh] rounded-t-sheet pb-[env(safe-area-inset-bottom)] data-[state=open]:animate-rise sm:mx-auto sm:max-w-[640px]',
         side: 'inset-y-0 right-0 h-full w-full border-l border-line data-[state=open]:animate-fade sm:w-[440px]',
+        panel:
+          'inset-y-0 right-0 h-full w-full data-[state=open]:animate-slide sm:w-[calc(100vw-48px)] sm:border-l sm:border-line',
       },
       size: {
         sm: 'sm:max-w-[420px]',
