@@ -1,6 +1,6 @@
 # quire
 
-React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, Switch, Checkbox, Badge, Pill, Avatar, Card, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
+React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, RangeSlider, Switch, Checkbox, Badge, Pill, Avatar, Card, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
 
 Each component is its own module (no barrel file). Components are TypeScript source (`.tsx`), so your bundler compiles them; there is no build step and no npm release.
 

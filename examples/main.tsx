@@ -15,6 +15,7 @@ import {
   Inputs,
   Marks,
   Numbers,
+  Ranges,
   Segments,
   Selection,
   TabsDemo,
@@ -46,6 +47,7 @@ function Column({ dark = false }: { dark?: boolean }) {
         <Inputs />
         <Numbers />
         <Choices />
+        <Ranges />
         <Segments />
         <Selection />
         <TabsDemo />

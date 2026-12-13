@@ -14,6 +14,7 @@ import {
   MenuItem,
   useAnchoredMenu,
 } from '../src/Menu.tsx';
+import { RangeSlider } from '../src/RangeSlider.tsx';
 import { Toaster } from '../src/Toast.tsx';
 import { toasts } from '../src/toasts.ts';
 
@@ -281,4 +282,44 @@ test('a shared menu closes when the element it sticks to leaves the page', async
       document.querySelector('[role="menu"]'),
     ).toBeNull(),
   );
+});
+
+test('a range slider names both thumbs, keeps the gap, and commits a key step', () => {
+  const seen: Array<readonly [number, number]> = [];
+  const committed: Array<readonly [number, number]> = [];
+  const el = render(
+    h(RangeSlider, {
+      value: [2, 2.5],
+      min: 0,
+      max: 10,
+      step: 0.1,
+      minGap: 0.3,
+      onValueChange: (v) => seen.push(v),
+      onValueCommit: (v) => committed.push(v),
+      thumbLabels: ['入点', '出点'],
+    }),
+  );
+  const thumbs = [...el.querySelectorAll('[role=slider]')];
+  expect(
+    thumbs.map((t) => t.getAttribute('aria-label')),
+  ).toEqual(['入点', '出点']);
+  expect(thumbs[0]?.getAttribute('aria-valuenow')).toBe(
+    '2',
+  );
+  const key = (i: number, k: string) =>
+    act(() => {
+      (thumbs[i] as HTMLElement).focus();
+      thumbs[i]?.dispatchEvent(
+        new KeyboardEvent('keydown', {
+          key: k,
+          bubbles: true,
+        }),
+      );
+    });
+  key(1, 'ArrowRight');
+  expect(seen.at(-1)).toEqual([2, 2.6]);
+  expect(committed.at(-1)).toEqual([2, 2.6]);
+  // 入点往右推不到离出点不足 0.3。
+  key(0, 'End');
+  expect(seen.at(-1)?.[0]).toBeLessThanOrEqual(2.3 + 1e-9);
 });

@@ -18,6 +18,10 @@ import { Checkbox } from '../src/Checkbox.tsx';
 import { Field, Input, Textarea } from '../src/Input.tsx';
 import { NumberField } from '../src/NumberField.tsx';
 import { Pressable } from '../src/Pressable.tsx';
+import {
+  RangeSlider,
+  type RangeValue,
+} from '../src/RangeSlider.tsx';
 import { Segmented } from '../src/Segmented.tsx';
 import { Switch } from '../src/Switch.tsx';
 import {
@@ -388,6 +392,39 @@ export function Choices() {
           />
           <SwitchRow label='外文默认展开译文' />
         </div>
+      </div>
+    </Section>
+  );
+}
+
+export function Ranges() {
+  const [span, setSpan] = useState<RangeValue>([4.2, 9.8]);
+  return (
+    <Section
+      title='范围滑条 RangeSlider'
+      use='在一段里挑起止（存下的一段里微调入点出点）；拖着时只改显示，松手才存。'
+    >
+      <div className='flex flex-col gap-1'>
+        <RangeSlider
+          value={span}
+          min={0}
+          max={14}
+          step={0.1}
+          minGap={0.3}
+          onValueChange={setSpan}
+          thumbLabels={['入点', '出点']}
+        />
+        <p className='m-0 text-sm text-ink-3 tabular-nums'>
+          {span[0].toFixed(1)}–{span[1].toFixed(1)} 秒
+        </p>
+        <RangeSlider
+          value={[2, 6]}
+          min={0}
+          max={14}
+          onValueChange={() => {}}
+          thumbLabels={['起', '止']}
+          disabled
+        />
       </div>
     </Section>
   );

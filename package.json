@@ -23,6 +23,7 @@
     "./OptionRow": "./src/OptionRow.tsx",
     "./Popover": "./src/Popover.tsx",
     "./Pressable": "./src/Pressable.tsx",
+    "./RangeSlider": "./src/RangeSlider.tsx",
     "./ScrollArea": "./src/ScrollArea.tsx",
     "./Segmented": "./src/Segmented.tsx",
     "./Select": "./src/Select.tsx",
