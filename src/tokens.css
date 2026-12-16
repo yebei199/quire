@@ -188,20 +188,10 @@
 }
 
 /*
- * 正文里的标记，三种轻重，各有各的形状，不单靠颜色分：
- * mark-underline 一道细线（这里有东西可看）、mark-highlight 荧光笔在字的下半高扫过一道（留意过的）、
+ * 正文里的标记，两种轻重，各有各的形状，不单靠颜色分：mark-highlight 荧光笔在字的下半高扫过一道（留意过的）、
  * mark-selected 整块底色（正在看的那一个）。都不改字的位置与字重，换行时每一行各自收尾。
  * 荧光笔是手画的一道：两头圆、起笔重一点，比字宽出一点点。
  */
-@utility mark-underline {
-  text-decoration: underline 2px
-    color-mix(
-      in oklab,
-      var(--color-ribbon) 75%,
-      transparent
-    );
-  text-underline-offset: 0.28em;
-}
 @utility mark-highlight {
   --mark-dense: color-mix(
     in oklab,

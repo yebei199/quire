@@ -346,7 +346,7 @@ function KeepInView({
 }
 
 /**
- * 正文里的一处触发：行内的文字，照常换行。平时的样子由调用方给（mark-underline、mark-highlight）；
+ * 正文里的一处触发：行内的文字，照常换行。平时的样子由调用方给（下划线、字色、mark-highlight）；
  * 开着时（data-state=open）是 mark-selected。
  */
 export function HoverCardTrigger({

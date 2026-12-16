@@ -1,4 +1,4 @@
-// 样本页：读正文时用的几样（悬停卡片、三种标记、荧光笔刷底、拆词、键帽、进度条）。句子与释义都是为样本写的。
+// 样本页：读正文时用的几样（悬停卡片、标记、荧光笔刷底、拆词、键帽、进度条）。句子与释义都是为样本写的。
 import {
   type ComponentProps,
   Fragment,
@@ -161,10 +161,14 @@ function Details({
   );
 }
 
+/** 有东西可看的词：一道细线。 */
+const LINK =
+  'underline decoration-ribbon/75 decoration-2 underline-offset-[0.28em]';
+
 const W = ({ w, seen }: { w: string; seen?: boolean }) => (
   <HoverCardTrigger
     value={w}
-    className={seen ? 'mark-highlight' : 'mark-underline'}
+    className={seen ? 'mark-highlight' : LINK}
   >
     {w}
   </HoverCardTrigger>
@@ -214,7 +218,7 @@ export function Reading({
   return (
     <Section
       title='悬停卡片 HoverCard · 正文里的标记'
-      use='正文里一个词的详情：停一会儿打开，移进卡片不关；触屏点一下从底部升起，下拉关上。一片正文共用一张。标记三种：下划线、荧光笔、正在看的。'
+      use='正文里一个词的详情：停一会儿打开，移进卡片不关；触屏点一下从底部升起，下拉关上。一片正文共用一张。标记两种：荧光笔、正在看的；下划线用 Tailwind 的。'
     >
       <HoverCard
         label={(w) => `「${w}」的释义`}
@@ -236,7 +240,7 @@ export function Reading({
             most of them have <W w='drifted' /> down to the{' '}
             <HoverCardTrigger
               value='sediment at the bottom'
-              className='mark-underline'
+              className={LINK}
             >
               sediment at the bottom of the jar, where the
               light hardly reaches
@@ -248,10 +252,7 @@ export function Reading({
             lang='ja'
           >
             友達との
-            <HoverCardTrigger
-              value='約束'
-              className='mark-underline'
-            >
+            <HoverCardTrigger value='約束' className={LINK}>
               <ruby>
                 約束
                 <rt className='text-sm'>やくそく</rt>
