@@ -6,12 +6,17 @@ import {
   rootAt,
   shapeTree,
 } from '../src/treeLayout.ts';
-import { splitAffix } from '../src/WordTree.tsx';
+import { notesOf } from '../src/WordTree.tsx';
 import {
   layoutWord,
   spread,
   type WordSizes,
 } from '../src/wordLayout.ts';
+import {
+  spelled,
+  tones,
+  type WordPart,
+} from '../src/wordPart.ts';
 
 const word = (
   width: number,
@@ -222,17 +227,41 @@ test('a label beside its branch clears the line', () => {
   }
 });
 
-test('an affix is found at the end its hyphen points to, and left alone when the spelling differs', () => {
-  const split = (w: string, affix: string) =>
-    splitAffix({ word: w, affix, gloss: '' }).map(
-      (p) => p.text,
-    );
-  expect(split('succumb', 'suc-')).toEqual(['suc', 'cumb']);
-  expect(split('pendulum', '-ulum')).toEqual([
-    'pend',
-    'ulum',
+const PARTS: readonly WordPart[] = [
+  { text: 'in', note: '在上面', role: 'prefix' },
+  { text: 'cub', note: '躺', role: 'root' },
+  { text: 'ate', note: '动词', role: 'suffix' },
+];
+
+test('notes before the root go on the limb, the rest after the word; the root is explained again only where its spelling differs', () => {
+  const notes = (root: string) => {
+    const { limb, word } = notesOf(PARTS, root);
+    return [limb.map(spelled), word.map(spelled)];
+  };
+  expect(notes('cumb')).toEqual([['in-'], ['cub', '-ate']]);
+  expect(notes('cub')).toEqual([['in-'], ['-ate']]);
+  const kanji = [
+    { text: '約', note: '约定' },
+    { text: '束', role: 'root' as const },
+  ];
+  expect(notesOf(kanji, '束').limb.map(spelled)).toEqual([
+    '約',
   ]);
-  expect(split('succumb', 'sub-')).toEqual(['succumb']);
+});
+
+test('colour follows the role, not the place; only a word with no roles takes turns', () => {
+  const [prefix, root, suffix] = tones(PARTS);
+  expect(new Set([prefix, root, suffix]).size).toBe(3);
+  expect(tones(PARTS.slice(1))).toEqual([root, suffix]);
+  const plain = tones([{ text: '約' }, { text: '束' }]);
+  expect(new Set(plain).size).toBe(2);
+  const joined = tones([
+    { text: 'speed', role: 'root' },
+    { text: 'o' },
+    { text: 'meter', role: 'root' },
+  ]);
+  expect(joined[0]).toBe(joined[2]);
+  expect(joined[1]).not.toBe(joined[0]);
 });
 
 test('the same stroke is drawn the same every time', () => {

@@ -3,6 +3,7 @@
 //
 // 字体三种角色各用一个变量，使用方在自己的样式里覆盖：--font-display（词）、--font-hand（小注、结论）、--font-serif
 // （中文的衬线，本件不用）。别的文字（日文）用 className 换字体，字号也用 className 换，默认 66px。
+// 各段标了角色（前缀、词根、后缀）就按角色上色，和 WordTree 里同一段同色（wordPart.ts）。
 // 放不下时怎么缩、怎么折、小注怎么让开在 wordLayout.ts；笔画在 pen.ts。
 // 读屏念完整的词，再念各段的注与结论；拆开的字母与笔画不念。
 import {
@@ -20,21 +21,11 @@ import {
   type WordLine,
   type WordSizes,
 } from './wordLayout.ts';
-
-export interface WordPart {
-  readonly text: string;
-  /** 这一段的小注（意思、读音）；没有就只有划线。 */
-  readonly note?: string | undefined;
-}
-
-/** 按先后取色，超过四段从头来：隔着三段不会认混，而且各段的注就写在自己底下。 */
-const TONES = [
-  'text-part-1',
-  'text-part-2',
-  'text-part-3',
-  'text-part-4',
-] as const;
-const tone = (part: number) => TONES[part % TONES.length];
+import {
+  tones,
+  type WordPart,
+  wordOf,
+} from './wordPart.ts';
 
 const NOTE =
   'font-hand text-[20px] leading-[28px] font-normal tracking-normal whitespace-nowrap';
@@ -69,7 +60,7 @@ export function WordParts({
     side,
   );
   const layout = sizes && layoutWord(sizes);
-  const word = parts.map((p) => p.text).join('');
+  const word = wordOf(parts);
   const [first, ...rest] = layout?.lines ?? [];
   const lineProps = { parts, noteLang };
   return (
@@ -268,6 +259,7 @@ function Notes({
   noteLang: string | undefined;
 }) {
   if (!line.strokes.length) return null;
+  const tone = tones(parts);
   const tiers = line.notes.reduce(
     (most, n) => Math.max(most, n.tier + 1),
     0,
@@ -288,7 +280,7 @@ function Notes({
             <path
               key={s.part}
               data-stroke={s.part}
-              className={cn('fill-current', tone(s.part))}
+              className={cn('fill-current', tone[s.part])}
               d={underline(
                 s.x0,
                 s.x1,
@@ -302,7 +294,7 @@ function Notes({
               lead && (
                 <path
                   key={part}
-                  className={cn('fill-current', tone(part))}
+                  className={cn('fill-current', tone[part])}
                   d={trace(
                     bend(
                       [lead[0], STROKE_Y + 9],
@@ -324,7 +316,7 @@ function Notes({
           <span
             key={n.part}
             data-part-note={n.part}
-            className={cn(NOTE, 'absolute', tone(n.part))}
+            className={cn(NOTE, 'absolute', tone[n.part])}
             style={{ left: n.left, top: top(n.tier) }}
           >
             {parts[n.part]?.note}
@@ -351,7 +343,7 @@ function Notes({
                       NOTE,
                       'whitespace-normal',
                       parts.length === 1 && 'col-span-2',
-                      tone(line.from + i),
+                      tone[line.from + i],
                     )}
                   >
                     {p.note}

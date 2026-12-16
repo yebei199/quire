@@ -214,3 +214,48 @@ test('a word is in the display font unless it is given another', async ({
   expect(await font('suc')).toContain('Georgia');
   expect(await font('約')).toContain('Noto Sans CJK JP');
 });
+
+test('one part has one colour: in the annotated word, on the root, and in every word of the tree', async ({
+  page,
+}) => {
+  await open(page, 'light');
+  const colours = await page.evaluate(() => {
+    const of = (scope: Element | null, text: string) =>
+      Array.from(
+        scope?.querySelectorAll('[data-text]') ?? [],
+      )
+        .filter(
+          (t) =>
+            t.textContent === text &&
+            !t.closest('.invisible'),
+        )
+        .map((t) => getComputedStyle(t).color);
+    const ink = (el: Element | null | undefined) =>
+      el ? getComputedStyle(el).fill : '';
+    const tree = document.querySelector('[data-word-tree]');
+    const word = document.querySelector(
+      '[data-word-parts]',
+    );
+    return {
+      // 左边的词根、三个词里的词根（第三个拼写不同）。
+      roots: [...of(tree, 'cumb'), ...of(tree, 'cub')],
+      prefixes: [...of(tree, 'suc'), ...of(tree, 'in')],
+      suffixes: [...of(tree, 'ent'), ...of(tree, 'ate')],
+      strokes: Array.from(
+        word?.querySelectorAll('[data-stroke]') ?? [],
+        ink,
+      ),
+    };
+  });
+  expect(colours.roots).toHaveLength(4);
+  const [root] = new Set(colours.roots);
+  const [prefix] = new Set(colours.prefixes);
+  expect(new Set(colours.roots).size).toBe(1);
+  expect(new Set(colours.prefixes).size).toBe(1);
+  expect(new Set(colours.suffixes).size).toBe(1);
+  expect(
+    new Set([root, prefix, colours.suffixes[0]]).size,
+  ).toBe(3);
+  // 上面那一块的第一个词是 succumb：前缀、词根两道划线。
+  expect(colours.strokes).toEqual([prefix, root]);
+});

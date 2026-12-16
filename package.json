@@ -43,7 +43,8 @@
     "./layer": "./src/layer.tsx",
     "./snap": "./src/snap.ts",
     "./toasts": "./src/toasts.ts",
-    "./tokens.css": "./src/tokens.css"
+    "./tokens.css": "./src/tokens.css",
+    "./wordPart": "./src/wordPart.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p .",

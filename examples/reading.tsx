@@ -13,11 +13,9 @@ import {
 } from '../src/HoverCard.tsx';
 import { Kbd } from '../src/Kbd.tsx';
 import { Progress } from '../src/Progress.tsx';
-import {
-  type WordPart,
-  WordParts,
-} from '../src/WordParts.tsx';
+import { WordParts } from '../src/WordParts.tsx';
 import { WordTree } from '../src/WordTree.tsx';
+import type { WordPart } from '../src/wordPart.ts';
 import { Row, Section } from './kit.tsx';
 
 interface Entry {
@@ -40,8 +38,8 @@ const JA =
 const ENTRIES: Readonly<Record<string, Entry>> = {
   succumb: {
     parts: [
-      { text: 'suc', note: '向下' },
-      { text: 'cumb', note: '躺倒' },
+      { text: 'suc', note: '向下', role: 'prefix' },
+      { text: 'cumb', note: '躺倒', role: 'root' },
     ],
     conclusion: '撑不住了',
     sound: '/səˈkʌm/',
@@ -54,9 +52,9 @@ const ENTRIES: Readonly<Record<string, Entry>> = {
   },
   suspended: {
     parts: [
-      { text: 'sus', note: '在下面' },
-      { text: 'pend', note: '悬挂' },
-      { text: 'ed', note: '被……的' },
+      { text: 'sus', note: '在下面', role: 'prefix' },
+      { text: 'pend', note: '悬挂', role: 'root' },
+      { text: 'ed', note: '被……的', role: 'suffix' },
     ],
     conclusion: '吊在那里',
     sound: '/səˈspendɪd/',
@@ -290,9 +288,13 @@ const CASES: readonly (readonly [
     '段短注长',
     {
       parts: [
-        { text: 'a', note: '表示加强' },
-        { text: 'b', note: '离开，脱离' },
-        { text: 'ate', note: '做这个动作' },
+        {
+          text: 'ab',
+          note: '朝着，表示加强',
+          role: 'prefix',
+        },
+        { text: 'at', note: '打，打倒', role: 'root' },
+        { text: 'e', note: '做这个动作', role: 'suffix' },
       ],
       conclusion: '慢慢减弱',
     },
@@ -301,9 +303,13 @@ const CASES: readonly (readonly [
     '注上下错开',
     {
       parts: [
-        { text: 'photo', note: '光，光线' },
-        { text: 'syn', note: '一起，放到一块儿' },
-        { text: 'thesis', note: '放，安置' },
+        { text: 'photo', note: '光，光线', role: 'root' },
+        {
+          text: 'syn',
+          note: '一起，放到一块儿',
+          role: 'prefix',
+        },
+        { text: 'thesis', note: '放，安置', role: 'root' },
       ],
       conclusion: '用光合成',
     },
@@ -312,9 +318,14 @@ const CASES: readonly (readonly [
     '注很长',
     {
       parts: [
-        { text: 'ob', note: '朝着、迎面挡在前面的意思' },
+        {
+          text: 'ob',
+          note: '朝着、迎面挡在前面的意思',
+          role: 'prefix',
+        },
         {
           text: 'struct',
+          role: 'root',
           note: '堆起来、搭起来，后来指建造一样东西',
         },
       ],
@@ -325,11 +336,11 @@ const CASES: readonly (readonly [
     '词很长',
     {
       parts: [
-        { text: 'counter', note: '反着' },
-        { text: 're', note: '回' },
-        { text: 'volu', note: '转' },
-        { text: 'tion', note: '名词' },
-        { text: 'ary', note: '……的' },
+        { text: 'counter', note: '反着', role: 'prefix' },
+        { text: 're', note: '回', role: 'prefix' },
+        { text: 'volu', note: '转', role: 'root' },
+        { text: 'tion', note: '名词', role: 'suffix' },
+        { text: 'ary', note: '……的', role: 'suffix' },
       ],
       aside: '/ˌkaʊntəˌrevəˈluːʃənəri/',
     },
@@ -357,43 +368,55 @@ const TREES: readonly (readonly [
       aside: '/səˈkʌm/',
       branches: [
         {
-          word: 'incumbent',
-          affix: 'in-',
-          affixNote: '在上面',
+          parts: [
+            { text: 'in', note: '在上面', role: 'prefix' },
+            { text: 'cumb', role: 'root' },
+            { text: 'ent', note: '……的', role: 'suffix' },
+          ],
           gloss: '坐在位子上的 → 现任的',
         },
         {
-          word: 'succumb',
-          affix: 'suc-',
-          affixNote: '向下',
+          parts: entry('succumb').parts,
           gloss: '倒下去 → 屈服',
           current: true,
         },
         {
-          word: 'recumbent',
-          affix: 're-',
-          affixNote: '往后',
-          gloss: '往后躺着的',
+          parts: [
+            { text: 'in', note: '在上面', role: 'prefix' },
+            {
+              text: 'cub',
+              note: '躺（少了 m）',
+              role: 'root',
+            },
+            { text: 'ate', note: '动词', role: 'suffix' },
+          ],
+          gloss: '趴在蛋上 → 孵化',
         },
       ],
     },
   ],
   [
-    '两支',
+    '两支，一支没有前缀',
     {
       root: { text: 'pend', note: '悬挂' },
       branches: [
         {
-          word: 'suspend',
-          affix: 'sus-',
-          affixNote: '在下面',
+          parts: [
+            { text: 'sus', note: '在下面', role: 'prefix' },
+            { text: 'pend', role: 'root' },
+          ],
           gloss: '吊着 → 暂停',
           current: true,
         },
         {
-          word: 'pendulum',
-          affix: '-ulum',
-          affixNote: '小东西',
+          parts: [
+            { text: 'pend', role: 'root' },
+            {
+              text: 'ulum',
+              note: '小东西',
+              role: 'suffix',
+            },
+          ],
           gloss: '挂着摆的小东西 → 钟摆',
         },
       ],
@@ -405,30 +428,100 @@ const TREES: readonly (readonly [
       root: { text: 'struct', note: '堆，建造' },
       branches: [
         {
-          word: 'construction',
-          affix: 'con-',
-          affixNote: '一起',
+          parts: [
+            { text: 'con', note: '一起', role: 'prefix' },
+            { text: 'struct', role: 'root' },
+            { text: 'ion', note: '名词', role: 'suffix' },
+          ],
           gloss:
             '堆到一起 → 建造，也指建成的东西与句子的构造',
         },
         {
-          word: 'obstruct',
-          affix: 'ob-',
-          affixNote: '迎面挡着',
+          parts: [
+            {
+              text: 'ob',
+              note: '迎面挡着',
+              role: 'prefix',
+            },
+            { text: 'struct', role: 'root' },
+          ],
           gloss: '在路上堆东西 → 堵住',
           current: true,
         },
         {
-          word: 'infrastructure',
-          affix: 'infra-',
-          affixNote: '在下面',
+          parts: [
+            {
+              text: 'infra',
+              note: '在下面',
+              role: 'prefix',
+            },
+            { text: 'struct', role: 'root' },
+            {
+              text: 'ure',
+              note: '名词，做成的东西',
+              role: 'suffix',
+            },
+          ],
           gloss: '底下的建筑 → 基础设施',
         },
         {
-          word: 'instruct',
-          affix: 'in-',
-          affixNote: '往里',
+          parts: [
+            { text: 'de', note: '往下', role: 'prefix' },
+            { text: 'struct', role: 'root' },
+            { text: 'ive', role: 'suffix' },
+          ],
+          gloss: '把堆好的拆下来 → 破坏性的',
+        },
+      ],
+    },
+  ],
+  [
+    '当前词有后缀',
+    {
+      root: { text: 'struct', note: '堆，建造' },
+      aside: '/rɪˈkɒnstrʌktɪv/',
+      branches: [
+        {
+          parts: [
+            { text: 'in', note: '往里', role: 'prefix' },
+            { text: 'struct', role: 'root' },
+          ],
           gloss: '往里搭 → 教，指示',
+        },
+        {
+          parts: [
+            { text: 're', note: '再', role: 'prefix' },
+            { text: 'con', note: '一起', role: 'prefix' },
+            { text: 'struct', role: 'root' },
+            { text: 'ive', note: '……的', role: 'suffix' },
+          ],
+          gloss: '重新堆起来的 → 重建的',
+          current: true,
+        },
+      ],
+    },
+  ],
+  [
+    '日文',
+    {
+      root: { text: '束', note: '捆住' },
+      lang: 'ja',
+      className: `[&_[data-end]]:font-normal ${JA}`,
+      branches: [
+        {
+          parts: [
+            { text: '約', note: '约定' },
+            { text: '束', role: 'root' },
+          ],
+          gloss: '说定的事 → 约定',
+          current: true,
+        },
+        {
+          parts: [
+            { text: '結', note: '系上' },
+            { text: '束', role: 'root' },
+          ],
+          gloss: '捆到一起 → 团结',
         },
       ],
     },

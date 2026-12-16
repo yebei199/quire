@@ -40,11 +40,12 @@
   /* 好、坏（设置里的状态）：和 warn 同样够得着 4.5:1，不单靠颜色，旁边写着字。 */
   --color-ok: #2f6b2a;
   --color-bad: #a3332a;
-  /* 一样东西拆成几段时各段的颜色（WordParts），按先后取：青、紫、赭红、橄榄。和好、坏、强调色分得开，纸与边栏底上 14px 字 ≥ 4.5:1。 */
+  /* 一样东西拆成几段时各段的颜色（WordParts），青、紫、琥珀、赭红。词的前缀、词根、后缀固定用琥珀、紫、青（wordPart.ts）。
+     和好、坏、强调色分得开，纸与边栏底上 14px 字 ≥ 4.5:1。 */
   --color-part-1: #1f6e72;
   --color-part-2: #74479a;
-  --color-part-3: #98451c;
-  --color-part-4: #5a6216;
+  --color-part-3: #8c5f0f;
+  --color-part-4: #98451c;
 
   /* 尺寸一律用 px：挂在别人页面上时 rem 按宿主页的 <html> 字号算，宿主页把它设小，整页会缩小。 */
   --spacing: 4px;
@@ -92,8 +93,8 @@
   --color-bad: #f0a093;
   --color-part-1: #8ccfd2;
   --color-part-2: #cfa8e8;
-  --color-part-3: #e8a882;
-  --color-part-4: #c3cc82;
+  --color-part-3: #e3b04f;
+  --color-part-4: #e8a088;
 }
 
 /*

@@ -1,5 +1,6 @@
-// 词根树：几个词共有的那一部分在左，往右分出 2–4 支，每支写着前后缀与它的意思，枝头是完整的词与一行释义。
-// 正在看的那个词枝条粗、字大。枝条是手写的笔画（pen.ts），排法在 treeLayout.ts：窄的地方（手机）改成竖着长。
+// 词根树：几个词共有的那一部分在左，往右分出 2–4 支，枝上写着前缀与它的意思，枝头是完整的词（后缀的小注跟在后面）与
+// 一行释义。词里按段上色（wordPart.ts）：共有的那一段和左边的词根同色，一眼看得出几个词都有它。
+// 正在看的那个词枝条粗、字大，颜色和别的一样。枝条是手写的笔画（pen.ts），排法在 treeLayout.ts：窄的地方（手机）改成竖着长。
 // 各支按给的先后从上到下排；单数支时把正在看的放中间，它那一笔就是直的。
 //
 // 字体用 --font-display（词）、--font-hand（枝条上的字）、--font-serif（释义），className 可以换词的字体。
@@ -20,52 +21,55 @@ import {
   WORD,
 } from './treeLayout.ts';
 import { unscaled, useMeasured } from './useMeasured.ts';
-import { type WordPart, WordText } from './WordParts.tsx';
+import { WordText } from './WordParts.tsx';
+import {
+  ROOT_TONE,
+  spelled,
+  tones,
+  type WordPart,
+  wordOf,
+} from './wordPart.ts';
 
 export interface WordBranch {
-  readonly word: string;
-  /** 前后缀，连字符在接着词根的那一边：「suc-」「-ent」。词里这几个字母会换一种颜色。 */
-  readonly affix: string;
-  readonly affixNote?: string | undefined;
+  /** 这个词的各段，接起来就是整个词；和左边共有的那一段标 role: 'root'，拼写按这个词里的写。 */
+  readonly parts: readonly WordPart[];
   readonly gloss: string;
   /** 正在看的那个词。 */
   readonly current?: boolean | undefined;
 }
 
-/** 词拆成前后缀与其余两截；词的这一头不是它（拼写变了）就不分。 */
-export function splitAffix({ word, affix }: WordBranch) {
-  const letters = affix.replaceAll('-', '');
-  if (
-    letters &&
-    affix.endsWith('-') &&
-    word.startsWith(letters)
-  )
-    return [
-      { text: letters, affix: true },
-      { text: word.slice(letters.length), affix: false },
-    ];
-  if (
-    letters &&
-    affix.startsWith('-') &&
-    word.endsWith(letters)
-  )
-    return [
-      {
-        text: word.slice(0, -letters.length),
-        affix: false,
-      },
-      { text: letters, affix: true },
-    ];
-  return [{ text: word, affix: false }];
+/**
+ * 各段的小注写在哪：词根前面的（前缀）在枝条上，后面的（后缀）跟在词后。词根的意思左边写着，只有在这个词里变了拼写
+ * 才再写一遍。
+ */
+export function notesOf(
+  parts: readonly WordPart[],
+  root: string,
+): {
+  readonly limb: readonly WordPart[];
+  readonly word: readonly WordPart[];
+} {
+  const at = parts.findIndex((p) => p.role === 'root');
+  const before = (p: WordPart, i: number) =>
+    p.role === 'prefix' || i < at;
+  return {
+    limb: parts.filter((p, i) => p.note && before(p, i)),
+    word: parts.filter(
+      (p, i) =>
+        p.note &&
+        !before(p, i) &&
+        (p.role !== 'root' || p.text !== root),
+    ),
+  };
 }
 
 const ROOT = 34;
+/** 几段小注排开；放不下时整段整段地折，不从「-ate 动词」中间断。 */
 const LABEL =
-  'font-hand text-base leading-[22px] text-warn whitespace-nowrap';
-const ROOT_NOTE =
-  'font-hand text-lg leading-[26px] text-part-2';
-const labelOf = (b: WordBranch) =>
-  [b.affix, b.affixNote].filter(Boolean).join(' ');
+  'flex flex-wrap gap-x-2.5 font-hand text-base leading-[22px]';
+const ROOT_NOTE = `font-hand text-lg leading-[26px] ${ROOT_TONE}`;
+const weight = (b: WordBranch) =>
+  b.current && 'font-[520] tracking-[-0.01em]';
 const wordSize = (b: WordBranch) =>
   b.current ? WORD.current : WORD.other;
 
@@ -125,6 +129,7 @@ export function WordTree({
             branches={branches}
             ends={seen.ends}
             across={across}
+            root={root.text}
             from={[seen.sizes.root + 6, rootY]}
             noteLang={noteLang}
           />
@@ -153,8 +158,9 @@ export function WordTree({
           >
             {branches.map((b) => (
               <Branch
-                key={b.word}
+                key={wordOf(b.parts)}
                 branch={b}
+                root={root.text}
                 size={b.current ? shape.size : shape.other}
                 labelled={!across}
                 aside={b.current ? aside : undefined}
@@ -177,7 +183,7 @@ function Root({
 }) {
   return (
     <>
-      <span className='block font-[560] text-part-2'>
+      <span className={cn('block font-[560]', ROOT_TONE)}>
         <WordText size={ROOT} parts={[root]} />
       </span>
       {root.note !== undefined && (
@@ -192,30 +198,57 @@ function Root({
   );
 }
 
+/** 几段的名字与小注，各用自己那段的颜色：「suc- 向下」「-ion 名词」。 */
+function PartNotes({
+  parts,
+  of,
+}: {
+  parts: readonly WordPart[];
+  /** 这几段所在的词。 */
+  of: readonly WordPart[];
+}) {
+  const tone = tones(of);
+  return parts.map((p) => (
+    <span
+      key={of.indexOf(p)}
+      className={tone[of.indexOf(p)]}
+    >
+      {spelled(p)} {p.note}
+    </span>
+  ));
+}
+
 function Branch({
   branch: b,
+  root,
   size,
   labelled,
   aside,
   noteLang,
 }: {
   branch: WordBranch;
+  root: string;
   size: number;
-  /** 竖着排时前后缀写在词上面；横着排时写在枝条上。 */
+  /** 竖着排时前缀的小注写在词上面；横着排时写在枝条上。 */
   labelled: boolean;
   aside: ReactNode;
   noteLang: string | undefined;
 }) {
+  const notes = notesOf(b.parts, root);
+  const label = labelled && notes.limb.length > 0;
+  const tone = tones(b.parts);
   return (
     <li aria-current={b.current ? 'true' : undefined}>
-      {(labelled || aside !== undefined) && (
+      {(label || aside !== undefined) && (
         <div className='flex flex-wrap items-baseline justify-between gap-x-3'>
           <span
             aria-hidden
-            className={cn(LABEL, 'whitespace-normal')}
+            className={LABEL}
             lang={noteLang}
           >
-            {labelled && labelOf(b)}
+            {label && (
+              <PartNotes parts={notes.limb} of={b.parts} />
+            )}
           </span>
           {aside !== undefined && (
             <span className='text-base leading-[22px] text-ink-3'>
@@ -224,26 +257,37 @@ function Branch({
           )}
         </div>
       )}
-      <span className='sr-only select-none'>{b.word}</span>
-      <span
-        data-end
-        className={cn(
-          'block',
-          b.current
-            ? 'font-[520] tracking-[-0.01em]'
-            : 'text-ink-2',
-        )}
-      >
-        <WordText
-          size={size}
-          parts={splitAffix(b).map((p) => ({
-            text: p.text,
-            className: p.affix ? 'text-ribbon' : '',
-          }))}
-        />
+      <span className='sr-only select-none'>
+        {wordOf(b.parts)}
       </span>
+      {/* 后缀的小注跟在词后；这一栏放不下就整个折到词下面。 */}
+      <div
+        aria-hidden
+        className='flex flex-wrap items-baseline gap-x-2.5'
+      >
+        <span data-end className={cn('block', weight(b))}>
+          <WordText
+            size={size}
+            parts={b.parts.map((p, i) => ({
+              text: p.text,
+              className: tone[i] ?? '',
+            }))}
+          />
+        </span>
+        {notes.word.length > 0 && (
+          <span
+            data-word-notes
+            lang={noteLang}
+            className={LABEL}
+          >
+            <PartNotes parts={notes.word} of={b.parts} />
+          </span>
+        )}
+      </div>
       <span className='sr-only select-none' lang={noteLang}>
-        {labelOf(b)}
+        {[...notes.limb, ...notes.word]
+          .map((p) => `${spelled(p)} ${p.note}`)
+          .join('，')}
       </span>
       <span
         lang={noteLang}
@@ -280,6 +324,11 @@ function drawLimb(
     end.label,
     outer && !b.current,
   );
+  if (!end.label)
+    return {
+      label: null,
+      d: trace(path, b.current ? 7 : 3.4),
+    };
   const onLabel = ([x, y]: Spot) =>
     broken &&
     Math.abs(x - label[0]) < end.label / 2 + 3 &&
@@ -293,12 +342,14 @@ function drawLimb(
 /** 枝条与枝条上的字。当前那支最后画，压在别的上面。 */
 function Limbs({
   branches,
+  root,
   ends,
   across,
   from,
   noteLang,
 }: {
   branches: readonly WordBranch[];
+  root: string;
   ends: Seen['ends'];
   across: boolean;
   from: Spot;
@@ -335,8 +386,8 @@ function Limbs({
       >
         {drawn.map(({ b, d }) => (
           <path
-            key={b.word}
-            data-limb={b.word}
+            key={wordOf(b.parts)}
+            data-limb={wordOf(b.parts)}
             d={d}
             className={
               b.current
@@ -350,16 +401,19 @@ function Limbs({
         ({ b, label }) =>
           label && (
             <span
-              key={b.word}
-              data-label={b.word}
+              key={wordOf(b.parts)}
+              data-label
               lang={noteLang}
               className={cn(
                 LABEL,
-                'absolute -translate-x-1/2 -translate-y-1/2',
+                'absolute w-max -translate-x-1/2 -translate-y-1/2',
               )}
               style={{ left: label[0], top: label[1] }}
             >
-              {labelOf(b)}
+              <PartNotes
+                parts={notesOf(b.parts, root).limb}
+                of={b.parts}
+              />
             </span>
           ),
       )}
@@ -386,22 +440,19 @@ function Ruler({
         <Root root={root} noteLang={undefined} />
       </div>
       {branches.map((b) => (
-        <div key={b.word} className='w-max'>
-          <span
-            data-label
-            className={cn(LABEL, 'inline-block')}
-          >
-            {labelOf(b)}
+        <div key={wordOf(b.parts)} className='w-max'>
+          <span data-label className={cn(LABEL, 'w-max')}>
+            <PartNotes
+              parts={notesOf(b.parts, root.text).limb}
+              of={b.parts}
+            />
           </span>
+          {/* 和画出来的一样一段一段地排：段与段之间不连字距，合起来量会短几个像素。 */}
           <span
             data-word
-            className={cn(
-              'inline-block whitespace-nowrap',
-              b.current && 'font-[520] tracking-[-0.01em]',
-            )}
-            style={{ fontSize: wordSize(b) }}
+            className={cn('block w-max', weight(b))}
           >
-            {b.word}
+            <WordText size={wordSize(b)} parts={b.parts} />
           </span>
           <span className='inline-block font-serif text-[15px]'>
             {b.gloss}

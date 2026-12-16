@@ -133,7 +133,7 @@ export function limb(
     [from[0] + (to[0] - from[0]) * 0.28, to[1]],
     to,
   );
-  if (onLine && Math.abs(dy) > STEEP)
+  if (onLine && label && Math.abs(dy) > STEEP)
     return { path, label: path(0.5), broken: true };
   // 直的一支写在正中。
   const left =
