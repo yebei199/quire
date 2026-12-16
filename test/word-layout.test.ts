@@ -264,6 +264,16 @@ test('colour follows the role, not the place; only a word with no roles takes tu
   expect(joined[1]).not.toBe(joined[0]);
 });
 
+test('sounds marked plain all look alike, and the one marked stands out', () => {
+  const [a, b, long] = tones([
+    { text: 'お', role: 'plain' },
+    { text: 'い', role: 'plain' },
+    { text: 'ー', role: 'marked' },
+  ]);
+  expect(a).toBe(b);
+  expect(long).not.toBe(a);
+});
+
 test('the same stroke is drawn the same every time', () => {
   expect(underline(0, 120, 4, 6)).toBe(
     underline(0, 120, 4, 6),
