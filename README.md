@@ -39,7 +39,7 @@ To change a token (the font stack, the accent colour, a radius), redeclare it af
 
 Three font roles are for words being studied, and fall back to system fonts until you set them: `--font-display` (the large word), `--font-serif` (Chinese meanings) and `--font-hand` (handwritten notes). WordParts and WordTree measure the text and lay it out again when a web font arrives.
 
-It also defines three marks for running text, usable on any inline element: `mark-underline`, `mark-highlight` (a highlighter stroke over the lower half of the letters) and `mark-selected`.
+It also defines three marks for running text, usable on any inline element: `mark-underline`, `mark-highlight` (a highlighter stroke over the lower half of the letters) and `mark-selected`. `Brushed` paints a full-height highlighter stroke under a passage of any length, one per line; set its colour with `--brush`.
 
 The file carries `@source`, so Tailwind scans the components for the utilities they use. The dark palette applies under `[data-theme="dark"]` on an ancestor (usually `<html>`); the light palette under `[data-theme="light"]`. Set the attribute yourself, for example from `prefers-color-scheme`; `examples/main.tsx` shows one way.
 

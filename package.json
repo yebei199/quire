@@ -11,6 +11,7 @@
   "exports": {
     "./Avatar": "./src/Avatar.tsx",
     "./Badge": "./src/Badge.tsx",
+    "./Brushed": "./src/Brushed.tsx",
     "./Button": "./src/Button.tsx",
     "./Card": "./src/Card.tsx",
     "./Checkbox": "./src/Checkbox.tsx",

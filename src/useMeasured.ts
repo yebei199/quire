@@ -17,14 +17,23 @@ export function unscaled(ruler: HTMLElement) {
   const k = origin.width / width || 1;
   return {
     width: width || 0,
-    /** 元素相对量尺左上角的位置与宽高。 */
-    box: (el: Element) => {
-      const r = el.getBoundingClientRect();
+    /** 元素（或量好的矩形）相对量尺左上角的位置与宽高。 */
+    box: (of: Element | DOMRect) => {
+      const r =
+        of instanceof Element
+          ? of.getBoundingClientRect()
+          : of;
+      const left = (r.left - origin.left) / k;
+      const top = (r.top - origin.top) / k;
+      const width = r.width / k;
+      const height = r.height / k;
       return {
-        left: (r.left - origin.left) / k,
-        top: (r.top - origin.top) / k,
-        width: r.width / k,
-        height: r.height / k,
+        left,
+        top,
+        width,
+        height,
+        right: left + width,
+        bottom: top + height,
       };
     },
   };

@@ -13,25 +13,38 @@ const ALONG = Array.from(
   (_, i) => i / STEPS,
 );
 
-function ink(points: readonly Point[], size: number) {
-  const outline = getStroke(
+/** 两种笔：钢笔跟着笔压粗细分明，荧光笔宽而匀。 */
+const PENS = {
+  fine: { thinning: 0.55, smoothing: 0.6 },
+  broad: { thinning: 0.25, smoothing: 0.7 },
+} as const;
+
+const outline = (
+  points: readonly Point[],
+  size: number,
+  pen: keyof typeof PENS,
+): Spot[] =>
+  getStroke(
     points.map((p) => [...p]),
     {
       size,
-      thinning: 0.55,
-      smoothing: 0.6,
+      ...PENS[pen],
       streamline: 0.4,
       simulatePressure: false,
       last: true,
     },
-  );
-  return `${outline
+  ).map(([x, y]) => [x, y]);
+
+const closed = (spots: readonly Spot[]) =>
+  `${spots
     .map(
       ([x, y], i) =>
         `${i ? 'L' : 'M'}${x.toFixed(1)} ${y.toFixed(1)}`,
     )
     .join('')}Z`;
-}
+
+const ink = (points: readonly Point[], size: number) =>
+  closed(outline(points, size, 'fine'));
 
 /** 词下的一道：往下微微兜着，收笔略抬；起笔轻、中间重。 */
 export function underline(
@@ -49,6 +62,44 @@ export function underline(
         0.45 * Math.sin(Math.PI * Math.min(1, t * 1.25)),
     ]),
     size,
+  );
+}
+
+/**
+ * 荧光笔横着刷的一道，墨正好从 x0 到 x1，一点不越过：圆头按各自那头的 cap 压扁，旁边紧挨着字时头就平一些、短一些。
+ */
+export function brush(
+  [x0, cap0]: readonly [x: number, cap: number],
+  [x1, cap1]: readonly [x: number, cap: number],
+  y: number,
+  size: number,
+): string {
+  // 字少到两个圆头都放不下时，两头一起收短。
+  const room = Math.max(0, x1 - x0 - 1);
+  const k = Math.min(1, room / (cap0 + cap1 || 1));
+  const a = x0 + cap0 * k;
+  const b = x1 - cap1 * k;
+  const spots = outline(
+    ALONG.map((t) => [
+      a + (b - a) * t,
+      y + Math.sin(t * Math.PI) * 1.6 - t * 2,
+      0.55 + 0.12 * Math.sin(t * Math.PI),
+    ]),
+    size,
+    'broad',
+  );
+  const xs = spots.map(([x]) => x);
+  const over0 = a - Math.min(...xs);
+  const over1 = Math.max(...xs) - b;
+  return closed(
+    spots.map(([x, py]) => [
+      x < a
+        ? a - ((a - x) / over0) * (a - x0)
+        : x > b
+          ? b + ((x - b) / over1) * (x1 - b)
+          : x,
+      py,
+    ]),
   );
 }
 

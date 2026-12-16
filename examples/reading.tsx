@@ -1,9 +1,11 @@
-// 样本页：读正文时用的几样（悬停卡片、三种标记、拆词、键帽、进度条）。句子与释义都是为样本写的。
+// 样本页：读正文时用的几样（悬停卡片、三种标记、荧光笔刷底、拆词、键帽、进度条）。句子与释义都是为样本写的。
 import {
   type ComponentProps,
+  Fragment,
   useRef,
   useState,
 } from 'react';
+import { Brushed } from '../src/Brushed.tsx';
 import { Button } from '../src/Button.tsx';
 import {
   HoverCard,
@@ -262,6 +264,104 @@ export function Reading({
         </article>
       </HoverCard>
       <Bounded box={box} />
+    </Section>
+  );
+}
+
+const SENTENCES = [
+  'A jar of pond water looks empty until the light falls through it.',
+  'Then you notice the green specks, hundreds of them, each one a colony that has been drifting there all along.',
+  'Wait.',
+  'By evening most of them have sunk to the bottom, where the light hardly reaches, and in the morning they rise again.',
+];
+
+/** 逐句读：正在读的那一句刷底，一按换一句。 */
+export function Brushes({
+  box,
+}: {
+  box: HTMLElement | null;
+}) {
+  const [at, setAt] = useState(1);
+  return (
+    <Section
+      title='荧光笔刷底 Brushed'
+      use='正在读的那一句：一行一笔，垫在字底下，不碰前后的句子。颜色用 --brush 换。'
+    >
+      <HoverCard
+        label={(w) => `「${w}」的释义`}
+        card={(w, close) => (
+          <Details word={w} onClose={close} />
+        )}
+        container={box}
+      >
+        <p
+          data-brush-text
+          lang='en'
+          className='m-0 max-w-[720px] font-display text-[32px] leading-[52px] text-ink-3 max-sm:text-[24px] max-sm:leading-[40px]'
+        >
+          {SENTENCES.map((s, i) => {
+            const [head, tail] = s.split('colony');
+            const words =
+              tail === undefined ? (
+                s
+              ) : (
+                <>
+                  {head}
+                  <HoverCardTrigger
+                    value='colony'
+                    className='font-semibold text-bad'
+                  >
+                    colony
+                  </HoverCardTrigger>
+                  {tail}
+                </>
+              );
+            return (
+              <Fragment key={s}>
+                {i === at ? (
+                  <Brushed className='text-ink'>
+                    {words}
+                  </Brushed>
+                ) : (
+                  words
+                )}{' '}
+              </Fragment>
+            );
+          })}
+        </p>
+      </HoverCard>
+      <div>
+        <Button
+          onClick={() => setAt((at + 1) % SENTENCES.length)}
+        >
+          下一句
+        </Button>
+      </div>
+      <p
+        data-brush-text
+        lang='ja'
+        className={`m-0 max-w-[560px] text-[24px] leading-[2] text-ink-3 ${JA}`}
+      >
+        朝は静かです。
+        <Brushed className='text-ink [--brush:color-mix(in_oklab,var(--color-ok)_24%,var(--color-paper))]'>
+          池の水を
+          <ruby>
+            瓶<rt className='text-sm'>びん</rt>
+          </ruby>
+          に入れて、窓の光にかざすと、小さな緑の粒が見えます。
+        </Brushed>
+        夜になると底に沈みます。
+      </p>
+      <p
+        data-brush-text
+        className='m-0 max-w-[420px] text-base leading-[1.3] text-ink-2'
+      >
+        行距很紧的正文里，笔跟着变细：
+        <Brushed>
+          这一句跨了好几行，上下行的字都不该被它盖住，哪怕行与行几乎挨着。
+        </Brushed>
+        后面还有一句。
+      </p>
     </Section>
   );
 }
