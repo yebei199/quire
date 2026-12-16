@@ -490,14 +490,20 @@ export function HoverCardTrigger({
   );
 }
 
-/** 卡片的内容：高出屏幕时自己滚，底边的操作条不动。 */
+/**
+ * 卡片的内容：高出屏幕时自己滚，底边的操作条不动。最下面 32px 淡出，看得出底下还有；它正好是下内边距那么高，
+ * 滚到底或本来就放得下时，淡掉的只是空白。
+ */
 export function HoverCardBody({
   className,
   ...props
 }: ComponentProps<'div'>) {
   return (
     <DialogBody
-      className={cn('px-6 pt-6 pb-4', className)}
+      className={cn(
+        'mask-b-from-[calc(100%-32px)] px-6 pt-6 pb-8',
+        className,
+      )}
       {...props}
     />
   );
@@ -511,7 +517,7 @@ export function HoverCardFooter({
   return (
     <div
       className={cn(
-        'flex flex-none flex-wrap items-center gap-x-1 gap-y-2 px-6 pt-1 pb-[max(18px,env(safe-area-inset-bottom))]',
+        'flex flex-none flex-wrap items-center gap-x-1 gap-y-2 px-6 pb-[max(18px,env(safe-area-inset-bottom))]',
         className,
       )}
       {...props}

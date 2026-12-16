@@ -253,6 +253,43 @@ test('a word at the bottom of a boundary too short for the card: the card leaves
   expect(it.bottom - it.top).toBeGreaterThan(150);
 });
 
+test('a card taller than the screen fades out where it is cut, and shows its last line whole once scrolled down', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 900, height: 570 });
+  await open(page, 'light');
+  await show(page, 'succumb');
+  await word(page, 'succumb').hover();
+  const it = card(page, 'succumb');
+  await expect(it).toBeVisible();
+  const body = it.locator('[data-scroller]');
+  const state = () =>
+    body.evaluate((el) => {
+      const last = el.lastElementChild;
+      return {
+        mask: getComputedStyle(el).maskImage,
+        more:
+          el.scrollHeight - el.clientHeight - el.scrollTop,
+        // 最后一块离底边多远：淡出的那 32px 里没有字。
+        clear:
+          el.getBoundingClientRect().bottom -
+          (last?.getBoundingClientRect().bottom ?? 0),
+      };
+    });
+  const cut = await state();
+  expect(cut.mask).toContain('gradient');
+  expect(cut.more).toBeGreaterThan(8);
+  await shot(page, 'card-cut', false, true);
+  await body.evaluate((el) =>
+    el.scrollTo(0, el.scrollHeight),
+  );
+  expect((await state()).clear).toBeGreaterThanOrEqual(31);
+  // 操作条一直在，不被内容挤出去。
+  await expect(
+    it.getByRole('button', { name: '我认识' }),
+  ).toBeInViewport({ ratio: 1 });
+});
+
 const PHONE: BrowserContextOptions = {
   viewport: VIEWPORTS.phone,
   hasTouch: true,
