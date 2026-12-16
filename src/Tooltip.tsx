@@ -33,7 +33,7 @@ export function Tooltip({
             sideOffset={6}
             collisionPadding={8}
             className={cn(
-              'z-50 max-w-[280px] rounded-control bg-ink px-2.5 py-1.5 text-sm text-paper shadow-float origin-(--radix-tooltip-content-transform-origin) data-[state=delayed-open]:animate-pop data-[state=instant-open]:animate-fade motion-reduce:animate-none',
+              'z-50 max-w-[280px] rounded-control bg-ink px-2.5 py-1.5 text-sm text-paper shadow-float origin-(--radix-tooltip-content-transform-origin) data-[state=delayed-open]:animate-pop data-[state=instant-open]:animate-fade',
               className,
             )}
           >

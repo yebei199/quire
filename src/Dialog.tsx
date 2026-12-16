@@ -1,6 +1,6 @@
 // 浮窗（Radix Dialog）：盖住页面、焦点锁在里面、Esc 与点遮罩关上、关上后焦点还给打开它的元素、开着时页面不滚。
 // 四种摆法：center（宽屏正中一张纸，手机上占满整屏）、sheet（贴底的面板，手机上换页面、筛选；最高 88vh，
-// 顶上一道 36×4 的抓手）、side（贴右边的一栏，440px 宽、满高：看着画面挑一样，如播放器的选集）与 panel（从右边滑进来的
+// 顶上一道 36×4 的抓手，手指往下拉关上）、side（贴右边的一栏，440px 宽、满高：看着画面挑一样，如播放器的选集）与 panel（从右边滑进来的
 // 一栏，宽到能读长文，size 定多宽、满高；手机上占满整屏：读一篇长文，列表留在原处）。panel 常配 Dialog 的
 // modal={false}：没有遮罩，页面照常能滚、能点，Esc 照样关上；里面只有文字的 DialogBody 给 tabIndex={0}，键盘 Tab 得进去滚。关闭一律是右上角 44px 的 ×（名字给读屏）。
 // 结构：DialogHeader（标题、可选的说明、右上角关闭）、DialogBody（自己滚，data-scroller）、DialogFooter（操作靠右；
@@ -15,20 +15,31 @@ import type { ComponentProps, ReactNode } from 'react';
 import { IconButton } from './Button.tsx';
 import { cn } from './cn.ts';
 import { useLayer } from './layer.tsx';
+import { SheetGrabber } from './SheetGrabber.tsx';
 
 export const Dialog = D.Root;
 export const DialogTrigger = D.Trigger;
 export const DialogClose = D.Close;
+export const DialogTitle = D.Title;
+
+/** 焦点放进主要滚动的那一栏（方向键、空格、PageDown 滚的是它），不落在右上角的关闭上。没有那一栏返回 false。 */
+export function focusBody(content: HTMLElement): boolean {
+  const body = content.querySelector<HTMLElement>(
+    '[data-scroller]',
+  );
+  body?.focus({ preventScroll: true });
+  return body !== null;
+}
 
 const content = cva(
-  'fixed z-50 flex flex-col bg-paper text-ink shadow-pop outline-none motion-reduce:animate-none',
+  'fixed z-50 flex flex-col bg-paper text-ink shadow-pop outline-none',
   {
     variants: {
       place: {
         center:
           'inset-0 data-[state=open]:animate-fade sm:inset-auto sm:top-1/2 sm:left-1/2 sm:max-h-[min(88vh,960px)] sm:w-[calc(100vw-32px)] sm:-translate-x-1/2 sm:-translate-y-1/2 sm:rounded-sheet sm:data-[state=open]:animate-pop',
         sheet:
-          'inset-x-0 bottom-0 max-h-[88vh] rounded-t-sheet pb-[env(safe-area-inset-bottom)] data-[state=open]:animate-rise sm:mx-auto sm:max-w-[640px]',
+          'inset-x-0 bottom-0 max-h-[88vh] rounded-t-sheet shadow-sheet pb-[env(safe-area-inset-bottom)] data-[state=open]:animate-rise sm:mx-auto sm:max-w-[640px]',
         side: 'inset-y-0 right-0 h-full w-full border-l border-line data-[state=open]:animate-fade sm:w-[440px]',
         panel:
           'inset-y-0 right-0 h-full w-full data-[state=open]:animate-slide sm:w-[calc(100vw-48px)] sm:border-l sm:border-line',
@@ -57,29 +68,19 @@ export function DialogContent({
   const layer = useLayer(container);
   return (
     <D.Portal container={layer}>
-      <D.Overlay className='fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade motion-reduce:animate-none' />
+      <D.Overlay className='fixed inset-0 z-50 bg-black/40 data-[state=open]:animate-fade' />
       <D.Content
         className={cn(content({ place, size }), className)}
         onOpenAutoFocus={(e) => {
-          // 焦点放进主要滚动的那一栏（方向键、空格、PageDown 滚的是它），不落在右上角的关闭上。
-          const body =
-            e.currentTarget instanceof HTMLElement
-              ? e.currentTarget.querySelector<HTMLElement>(
-                  '[data-scroller]',
-                )
-              : null;
-          if (!body) return;
-          e.preventDefault();
-          body.focus();
+          if (
+            e.currentTarget instanceof HTMLElement &&
+            focusBody(e.currentTarget)
+          )
+            e.preventDefault();
         }}
         {...props}
       >
-        {place === 'sheet' && (
-          <span
-            aria-hidden
-            className='mx-auto mt-2 block h-1 w-9 flex-none rounded-full bg-ink/20'
-          />
-        )}
+        {place === 'sheet' && <SheetGrabber />}
         {children}
       </D.Content>
     </D.Portal>

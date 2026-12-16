@@ -29,6 +29,7 @@ import {
   Pickers,
   Statics,
 } from './overlays.tsx';
+import { Reading, Words } from './reading.tsx';
 
 const SPLIT =
   new URLSearchParams(location.search).get('split') === '1';
@@ -55,6 +56,8 @@ function Column({ dark = false }: { dark?: boolean }) {
         <Menus box={box} />
         <Pickers box={box} />
         <Floats box={box} />
+        <Reading box={box} />
+        <Words />
         <Dialogs box={box} />
         <Media box={box} />
         <Statics />

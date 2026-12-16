@@ -1,6 +1,6 @@
 # quire
 
-React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, RangeSlider, Switch, Checkbox, Badge, Pill, Avatar, Card, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
+React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, HoverCard (one card shared by hundreds of inline triggers; a bottom sheet on touch), Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, RangeSlider, Switch, Checkbox, Badge, Pill, Avatar, Card, WordParts, Kbd, Progress, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
 
 Each component is its own module (no barrel file). Components are TypeScript source (`.tsx`), so your bundler compiles them; there is no build step and no npm release.
 
@@ -36,6 +36,8 @@ Tokens (colours, fonts, control heights, radii, shadows, animations, the `focus-
 ```
 
 To change a token (the font stack, the accent colour, a radius), redeclare it after the import, for example `@theme { --font-sans: "Inter", system-ui, sans-serif; }`; the default font is the system stack.
+
+It also defines three marks for running text, usable on any inline element: `mark-underline`, `mark-highlight` (a highlighter stroke over the lower half of the letters) and `mark-selected`.
 
 The file carries `@source`, so Tailwind scans the components for the utilities they use. The dark palette applies under `[data-theme="dark"]` on an ancestor (usually `<html>`); the light palette under `[data-theme="light"]`. Set the attribute yourself, for example from `prefers-color-scheme`; `examples/main.tsx` shows one way.
 

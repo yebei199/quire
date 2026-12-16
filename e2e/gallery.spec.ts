@@ -2,20 +2,15 @@
 // 深浅两套，量项目的常设检查：可见字不小于 14px、axe WCAG AA（悬停、聚焦、按下的强制状态也在内）、不横向溢出；
 // 弹出的几样（菜单、右键菜单、下拉、组合框、浮层、提示、浮窗、面板、轻提示）各开着量一遍；再查键盘与读屏的行为。
 // 给了 QUIRE_SHOTS（目录）就把每一页截图存进去，打磨时看图用。
-import { mkdirSync } from 'node:fs';
-import { join } from 'node:path';
 import { expect, type Page, test } from '@playwright/test';
-import { axe, root, smallestText } from './helpers.ts';
-
-const SHOTS = process.env.QUIRE_SHOTS;
-if (SHOTS) mkdirSync(SHOTS, { recursive: true });
-
-const VIEWPORTS = {
-  wide: { width: 3182, height: 1601 },
-  phone: { width: 390, height: 844 },
-} as const;
-
-const SCHEMES = ['light', 'dark'] as const;
+import {
+  open,
+  root,
+  SCHEMES,
+  shot,
+  standing,
+  VIEWPORTS,
+} from './helpers.ts';
 
 /** 样本页上 data-force 标的控件强制成那个伪类（悬停、键盘聚焦、按下），用的是真的样式表。 */
 async function forceStates(page: Page) {
@@ -47,50 +42,6 @@ async function forceStates(page: Page) {
       });
   }
   return cdp;
-}
-
-async function open(
-  page: Page,
-  scheme: (typeof SCHEMES)[number],
-  query = '',
-) {
-  await page.emulateMedia({ colorScheme: scheme });
-  await page.goto(`/${query}`);
-  // 下拉、浮窗开着时页面其余部分 aria-hidden，按 CSS 的可见等页面画出来。
-  await expect(
-    page.locator('h1', { hasText: 'quire 组件库' }),
-  ).toBeVisible();
-}
-
-/**
- * allow：这一页上可以不算的 axe 规则。只有下拉开着时用：Radix Select 把列表以外的都标 aria-hidden，焦点锁在列表里、
- * Tab 出不去，背后能聚焦的按钮键盘够不着，aria-hidden-focus 在这里是误报。
- */
-async function standing(page: Page, allow: string[] = []) {
-  expect(await smallestText(page)).toBeGreaterThanOrEqual(
-    14,
-  );
-  expect(
-    (await axe(page)).filter(
-      (v) => !allow.some((id) => v.startsWith(`${id}:`)),
-    ),
-  ).toEqual([]);
-  const overflow = await page.evaluate(
-    () =>
-      document.documentElement.scrollWidth -
-      document.documentElement.clientWidth,
-  );
-  expect(overflow).toBeLessThanOrEqual(0);
-}
-
-async function shot(page: Page, name: string, full = true) {
-  if (!SHOTS) return;
-  await page.mouse.move(0, 0);
-  await page.screenshot({
-    path: join(SHOTS, `${name}.png`),
-    fullPage: full,
-    animations: 'disabled',
-  });
 }
 
 for (const [view, viewport] of Object.entries(VIEWPORTS))

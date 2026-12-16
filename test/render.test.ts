@@ -14,9 +14,11 @@ import {
   MenuItem,
   useAnchoredMenu,
 } from '../src/Menu.tsx';
+import { Progress } from '../src/Progress.tsx';
 import { RangeSlider } from '../src/RangeSlider.tsx';
 import { Toaster } from '../src/Toast.tsx';
 import { toasts } from '../src/toasts.ts';
+import { WordParts } from '../src/WordParts.tsx';
 
 Object.assign(globalThis, {
   IS_REACT_ACT_ENVIRONMENT: true,
@@ -322,4 +324,42 @@ test('a range slider names both thumbs, keeps the gap, and commits a key step', 
   // 入点往右推不到离出点不足 0.3。
   key(0, 'End');
   expect(seen.at(-1)?.[0]).toBeLessThanOrEqual(2.3 + 1e-9);
+});
+
+test('a split word reads as the whole word and then its notes, not as fragments', () => {
+  const el = render(
+    h(WordParts, {
+      parts: [
+        { text: 'trans', note: '穿过' },
+        { text: 'par', note: '显现' },
+        { text: 'ent' },
+      ],
+    }),
+  );
+  for (const hidden of el.querySelectorAll('[aria-hidden]'))
+    hidden.remove();
+  expect(
+    [...el.querySelectorAll('span')]
+      .filter((s) => s.children.length === 0)
+      .map((s) => s.textContent)
+      .filter(Boolean),
+  ).toEqual(['transparent', '穿过', '显现']);
+});
+
+test('progress says where it is, and stays within its ends', () => {
+  const el = render(
+    h(Progress, {
+      label: '过一遍',
+      value: 14,
+      max: 12,
+      valueText: '第 12 个，共 12 个',
+    }),
+  );
+  const bar = el.querySelector('[role=progressbar]');
+  expect(bar?.getAttribute('aria-label')).toBe('过一遍');
+  expect(bar?.getAttribute('aria-valuenow')).toBe('12');
+  expect(bar?.getAttribute('aria-valuemax')).toBe('12');
+  expect(bar?.getAttribute('aria-valuetext')).toBe(
+    '第 12 个，共 12 个',
+  );
 });

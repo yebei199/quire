@@ -11,6 +11,10 @@
     system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", "PingFang SC", "Microsoft YaHei",
     "Noto Sans CJK SC", sans-serif;
+  /* 衬线：大字排一个词（WordParts），和界面的字分得开。 */
+  --font-serif:
+    Georgia, "Noto Serif", "Source Serif 4",
+    "Noto Serif CJK SC", serif;
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo,
     Consolas, "DejaVu Sans Mono", monospace;
@@ -29,6 +33,11 @@
   /* 好、坏（设置里的状态）：和 warn 同样够得着 4.5:1，不单靠颜色，旁边写着字。 */
   --color-ok: #2f6b2a;
   --color-bad: #a3332a;
+  /* 一样东西拆成几段时各段的颜色（WordParts），按先后取：青、紫、赭红、橄榄。和好、坏、强调色分得开，纸与边栏底上 14px 字 ≥ 4.5:1。 */
+  --color-part-1: #1f6e72;
+  --color-part-2: #74479a;
+  --color-part-3: #98451c;
+  --color-part-4: #5a6216;
 
   /* 尺寸一律用 px：挂在别人页面上时 rem 按宿主页的 <html> 字号算，宿主页把它设小，整页会缩小。 */
   --spacing: 4px;
@@ -74,6 +83,10 @@
   --color-warn: #e0a84e;
   --color-ok: #9fd18a;
   --color-bad: #f0a093;
+  --color-part-1: #8ccfd2;
+  --color-part-2: #cfa8e8;
+  --color-part-3: #e8a882;
+  --color-part-4: #c3cc82;
 }
 
 /*
@@ -83,7 +96,7 @@
  * 圆角四级加胶囊：tight 4（勾选框、键帽）、control 8（输入框、菜单里的一项）、float 12（菜单、浮层、提示）、
  * sheet 14（纸页、浮窗）；按钮、分段、标签是 rounded-full。浮层里的项 = 外层圆角 − 内边距（12 − 4 = 8）。
  * 影三级，墨色的影（--color-shade 随深浅换，深色下是近黑）：lift 给槽里浮起的一小块（选中的分段、开关的圆钮），
- * float 给浮在正文上的小东西（浮着的操作胶囊、「最早没读的」、提示），pop 给弹出、盖住页面的（菜单、下拉、浮层、浮窗、轻提示）。
+ * sheet 是 pop 朝上的一份（贴底的面板），float 给浮在正文上的小东西（浮着的操作胶囊、「最早没读的」、提示），pop 给弹出、盖住页面的（菜单、下拉、浮层、浮窗、轻提示）。
  */
 @theme {
   --color-shade: rgb(43 38 32 / 0.45);
@@ -96,6 +109,7 @@
   --shadow-lift: 0 1px 3px var(--color-shade);
   --shadow-float: 0 6px 20px -8px var(--color-shade);
   --shadow-pop: 0 12px 32px -12px var(--color-shade);
+  --shadow-sheet: 0 -8px 32px -12px var(--color-shade);
   --ease-snap: cubic-bezier(0.2, 0, 0, 1);
   --animate-pop: pop 140ms cubic-bezier(0.2, 0, 0, 1);
   --animate-rise: rise 220ms cubic-bezier(0.2, 0, 0, 1);
@@ -136,6 +150,20 @@
   --color-shade: rgb(0 0 0 / 0.7);
 }
 
+/*
+ * 系统要求减少动态时，进场的动效一律不动，在 token 上关一次。写在各件的 motion-reduce:animate-none 压不住
+ * data-[state=open]:animate-*（带属性选择器，权重更高），所以不放在件里。
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  :host {
+    --animate-pop: none;
+    --animate-rise: none;
+    --animate-fade: none;
+    --animate-slide: none;
+  }
+}
+
 /* 唯一的焦点环：键盘聚焦时 2px 强调色描边、离开 2px。包着原生控件的（label 套 input）用 focus-ring-within。
    --ring 换环的颜色，只给画在画面上的控件（Button 的 media：强调色在黑的画面上看不清，换成白）。 */
 @utility focus-ring {
@@ -149,4 +177,61 @@
     outline: 2px solid var(--ring, var(--color-accent));
     outline-offset: 2px;
   }
+}
+
+/*
+ * 正文里的标记，三种轻重，各有各的形状，不单靠颜色分：
+ * mark-underline 一道细线（这里有东西可看）、mark-highlight 荧光笔在字的下半高扫过一道（留意过的）、
+ * mark-selected 整块底色（正在看的那一个）。都不改字的位置与字重，换行时每一行各自收尾。
+ * 荧光笔是手画的一道：两头圆、起笔重一点，比字宽出一点点。
+ */
+@utility mark-underline {
+  text-decoration: underline 2px
+    color-mix(
+      in oklab,
+      var(--color-ribbon) 75%,
+      transparent
+    );
+  text-underline-offset: 0.28em;
+}
+@utility mark-highlight {
+  --mark-dense: color-mix(
+    in oklab,
+    var(--color-mark) 88%,
+    var(--color-ribbon)
+  );
+  margin-inline: -0.14em;
+  padding-inline: 0.14em;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background:
+    radial-gradient(
+      circle at 100% 50%,
+      var(--mark-dense) 68%,
+      transparent 72%
+    )
+    0 88% / 0.24em 0.48em,
+    radial-gradient(
+      circle at 0 50%,
+      var(--color-mark) 68%,
+      transparent 72%
+    )
+    100% 88% / 0.24em 0.48em,
+    linear-gradient(
+      to right,
+      var(--mark-dense),
+      var(--color-mark) 60%
+    )
+    50% 88% / calc(100% - 0.4em) 0.48em;
+  background-repeat: no-repeat;
+}
+@utility mark-selected {
+  margin-inline: -0.16em;
+  padding-inline: 0.16em;
+  border-radius: var(--radius-tight);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  background: var(--color-mark);
+  color: var(--color-ink);
+  text-decoration: none;
 }

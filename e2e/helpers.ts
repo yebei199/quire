@@ -1,5 +1,17 @@
+import { mkdirSync } from 'node:fs';
+import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
-import type { Page } from '@playwright/test';
+import { expect, type Page } from '@playwright/test';
+
+const SHOTS = process.env.QUIRE_SHOTS;
+if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+
+export const VIEWPORTS = {
+  wide: { width: 3182, height: 1601 },
+  phone: { width: 390, height: 844 },
+} as const;
+
+export const SCHEMES = ['light', 'dark'] as const;
 
 /**
  * 等页上有限次的过渡与动画走完：axe 按某一帧的计算颜色量对比度，淡入淡出走到一半的元素
@@ -26,7 +38,7 @@ async function settled(page: Page) {
 /**
  * 可见文字的最小字号：界面里任何能读的字都不低于 14px。界面在 scope 里：样本页的根是 #quire。
  */
-export async function smallestText(
+async function smallestText(
   page: Page,
   scope = '#quire',
 ): Promise<number> {
@@ -57,7 +69,7 @@ export async function smallestText(
   }, scope);
 }
 
-export async function axe(page: Page) {
+async function axe(page: Page) {
   await settled(page);
   const result = await new AxeBuilder({ page })
     .withTags(['wcag2a', 'wcag2aa'])
@@ -69,3 +81,56 @@ export async function axe(page: Page) {
 }
 
 export const root = (page: Page) => page.locator('#quire');
+
+export async function open(
+  page: Page,
+  scheme: (typeof SCHEMES)[number],
+  query = '',
+) {
+  await page.emulateMedia({ colorScheme: scheme });
+  await page.goto(`/${query}`);
+  // 下拉、浮窗开着时页面其余部分 aria-hidden，按 CSS 的可见等页面画出来。
+  await expect(
+    page.locator('h1', { hasText: 'quire 组件库' }),
+  ).toBeVisible();
+}
+
+/**
+ * allow：这一页上可以不算的 axe 规则。只有下拉开着时用：Radix Select 把列表以外的都标 aria-hidden，焦点锁在列表里、
+ * Tab 出不去，背后能聚焦的按钮键盘够不着，aria-hidden-focus 在这里是误报。
+ */
+export async function standing(
+  page: Page,
+  allow: string[] = [],
+) {
+  expect(await smallestText(page)).toBeGreaterThanOrEqual(
+    14,
+  );
+  expect(
+    (await axe(page)).filter(
+      (v) => !allow.some((id) => v.startsWith(`${id}:`)),
+    ),
+  ).toEqual([]);
+  const overflow = await page.evaluate(
+    () =>
+      document.documentElement.scrollWidth -
+      document.documentElement.clientWidth,
+  );
+  expect(overflow).toBeLessThanOrEqual(0);
+}
+
+/** hold：鼠标留在原处（悬停才开着的东西，挪走就关了）。 */
+export async function shot(
+  page: Page,
+  name: string,
+  full = true,
+  hold = false,
+) {
+  if (!SHOTS) return;
+  if (!hold) await page.mouse.move(0, 0);
+  await page.screenshot({
+    path: join(SHOTS, `${name}.png`),
+    fullPage: full,
+    animations: 'disabled',
+  });
+}

@@ -35,7 +35,7 @@ function One({
       onOpenChange={(open) => {
         if (!open) toasts.dismiss(item.id);
       }}
-      className='pointer-events-auto flex w-full items-start gap-3 rounded-float border border-line bg-paper py-3 pr-2 pl-4 text-ink shadow-pop data-[state=open]:animate-pop data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:animate-fade data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform motion-reduce:animate-none'
+      className='pointer-events-auto flex w-full items-start gap-3 rounded-float border border-line bg-paper py-3 pr-2 pl-4 text-ink shadow-pop data-[state=open]:animate-pop data-[swipe=move]:translate-x-(--radix-toast-swipe-move-x) data-[swipe=end]:animate-fade data-[swipe=cancel]:translate-x-0 data-[swipe=cancel]:transition-transform'
     >
       {Icon && (
         <Icon

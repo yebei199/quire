@@ -4,7 +4,7 @@
 // 没图标的项在有图标的菜单里给 inset，字都从同一条竖线起。
 
 export const FLOAT =
-  'z-50 overflow-hidden rounded-float border border-line bg-paper text-ink shadow-pop outline-none origin-(--radix-popper-transform-origin) data-[state=open]:animate-pop motion-reduce:animate-none';
+  'z-50 overflow-hidden rounded-float border border-line bg-paper text-ink shadow-pop outline-none origin-(--radix-popper-transform-origin) data-[state=open]:animate-pop';
 
 /** 列表式的浮层（菜单、下拉）：内边距 4，最高到可用的高度，自己滚。 */
 export const LIST =
