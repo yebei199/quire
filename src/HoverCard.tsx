@@ -61,6 +61,7 @@ export function HoverCard({
   openDelay = 300,
   closeDelay = 200,
   container,
+  boundary,
   className,
 }: {
   /** 卡片的名字，读屏打开时念。 */
@@ -74,6 +75,11 @@ export function HoverCard({
   /** 移开多久关上（毫秒）。 */
   closeDelay?: number;
   container?: HTMLElement | null;
+  /**
+   * 贴着文字的卡片留在这个元素里（正文的那张纸），不盖到旁边的栏上；不给就只避开视口边。词在哪都不盖住它，
+   * 这个元素上下摆不开时放开上下、只守左右，窄得放不下一张卡片时不算。抽屉不受它管。
+   */
+  boundary?: Boundary;
   className?: string;
 }) {
   const [intent] = useState(hoverIntent);
@@ -104,6 +110,7 @@ export function HoverCard({
         label={label}
         card={card}
         container={container}
+        boundary={boundary}
         className={className}
       />
     </Group.Provider>
@@ -117,11 +124,13 @@ function Surface({
   label,
   card,
   container,
+  boundary,
   className,
 }: {
   shared: Shared;
   surface: RefObject<HTMLDivElement | null>;
   container: HTMLElement | null | undefined;
+  boundary: Boundary | undefined;
   className: string | undefined;
 } & Pick<
   ComponentProps<typeof HoverCard>,
@@ -142,6 +151,18 @@ function Surface({
       focusBody(surface.current);
   }, [at, surface]);
   const anchor = useMemo(() => at && lineAnchor(at), [at]);
+  const within = useMemo(
+    () =>
+      anchor &&
+      roomIn(
+        resolve(boundary),
+        anchor.getBoundingClientRect(),
+      ),
+    [anchor, boundary],
+  );
+  const [strip, setStrip] = useState<HTMLElement | null>(
+    null,
+  );
   if (!at || !anchor) return null;
 
   const close = () => {
@@ -205,6 +226,15 @@ function Surface({
   return (
     <P.Root open onOpenChange={(open) => !open && close()}>
       <P.Anchor virtualRef={{ current: anchor }} />
+      {within?.keep === 'sides' && (
+        // 只守左右时的边界：和那个元素一样宽、上下到视口边的一条，看不见、不接事件。
+        <span
+          ref={setStrip}
+          aria-hidden
+          className='pointer-events-none invisible fixed inset-y-0'
+          style={{ left: within.left, width: within.width }}
+        />
+      )}
       <P.Portal container={layer}>
         <P.Content
           aria-label={label(at.value)}
@@ -213,6 +243,13 @@ function Surface({
           alignOffset={-24}
           sideOffset={8}
           collisionPadding={8}
+          collisionBoundary={
+            within?.keep === 'all'
+              ? within.element
+              : within
+                ? strip
+                : []
+          }
           {...common}
           onOpenAutoFocus={(e) => {
             e.preventDefault();
@@ -226,7 +263,7 @@ function Surface({
           onPointerLeave={leave}
           className={cn(
             FLOAT,
-            'flex max-h-(--radix-popover-content-available-height) w-[min(460px,calc(100vw-16px))] flex-col text-base',
+            'flex max-h-(--radix-popover-content-available-height) w-[min(460px,var(--radix-popover-content-available-width))] flex-col text-base',
             className,
           )}
         >
@@ -235,6 +272,37 @@ function Surface({
       </P.Portal>
     </P.Root>
   );
+}
+
+type Boundary =
+  HTMLElement | null | RefObject<HTMLElement | null>;
+
+const resolve = (b: Boundary | undefined) =>
+  b && 'current' in b ? b.current : (b ?? null);
+
+/** 卡片至少要这么大才读得了（含两边各 8px 的空）。 */
+const READABLE = { width: 296, height: 256 } as const;
+
+/** 这个边界怎么守：上下总有一边摆得开就四边都守，不然只守左右，太窄就不守（null）。 */
+function roomIn(
+  element: HTMLElement | null,
+  line: DOMRect,
+) {
+  if (!element) return null;
+  const r = element.getBoundingClientRect();
+  if (r.width < READABLE.width) return null;
+  const above = line.top - Math.max(0, r.top);
+  const below =
+    Math.min(innerHeight, r.bottom) - line.bottom;
+  return {
+    element,
+    left: r.left,
+    width: r.width,
+    keep:
+      Math.max(above, below) >= READABLE.height
+        ? ('all' as const)
+        : ('sides' as const),
+  };
 }
 
 /** 触发处的那一行，跟着滚动与重排走；contextElement 让定位知道哪几层滚动时要重对。 */
@@ -429,13 +497,13 @@ export function HoverCardBody({
 }: ComponentProps<'div'>) {
   return (
     <DialogBody
-      className={cn('px-6 pt-5 pb-4', className)}
+      className={cn('px-6 pt-6 pb-4', className)}
       {...props}
     />
   );
 }
 
-/** 底边的操作条：一排按钮，放不下就折到下一行。 */
+/** 底边的操作：同一张纸上的一排，不另起底色；头一个是 ink 的胶囊，其余 ghost，键用 Kbd 的 plain。放不下就折到下一行。 */
 export function HoverCardFooter({
   className,
   ...props
@@ -443,7 +511,7 @@ export function HoverCardFooter({
   return (
     <div
       className={cn(
-        'flex flex-none flex-wrap items-center gap-1 border-t border-line bg-margin px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]',
+        'flex flex-none flex-wrap items-center gap-x-1 gap-y-2 px-6 pt-1 pb-[max(18px,env(safe-area-inset-bottom))]',
         className,
       )}
       {...props}

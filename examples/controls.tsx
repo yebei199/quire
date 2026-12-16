@@ -40,6 +40,7 @@ import {
 
 const VARIANTS = [
   ['primary', '保存设置'],
+  ['ink', '收进列表'],
   ['secondary', '看结果'],
   ['ghost', '展开'],
   ['danger', '屏蔽'],
@@ -133,24 +134,24 @@ export function IconButtons() {
       use='只有图标：名字一定要给（读屏、悬停提示）。默认 40，sm 32、lg 44，触屏上都是 44。'
     >
       <StateHead />
-      {(['ghost', 'secondary', 'primary'] as const).map(
-        (variant) => (
-          <StateRow
-            key={variant}
-            name={variant}
-            render={(f, disabled) => (
-              <IconButton
-                label='设置'
-                variant={variant}
-                disabled={disabled}
-                {...force(f)}
-              >
-                <Settings />
-              </IconButton>
-            )}
-          />
-        ),
-      )}
+      {(
+        ['ghost', 'secondary', 'primary', 'ink'] as const
+      ).map((variant) => (
+        <StateRow
+          key={variant}
+          name={variant}
+          render={(f, disabled) => (
+            <IconButton
+              label='设置'
+              variant={variant}
+              disabled={disabled}
+              {...force(f)}
+            >
+              <Settings />
+            </IconButton>
+          )}
+        />
+      ))}
       <Row name='三档 · 开着'>
         <IconButton label='更多操作' size='sm'>
           <Ellipsis />

@@ -11,9 +11,16 @@
     system-ui, -apple-system, BlinkMacSystemFont,
     "Segoe UI", "PingFang SC", "Microsoft YaHei",
     "Noto Sans CJK SC", sans-serif;
-  /* 衬线：大字排一个词（WordParts），和界面的字分得开。 */
+  /* 学一个词时的三种字，各管一种角色，使用方换上自己的字体就覆盖它：display 大字排的词（WordParts、WordTree），
+     serif 中文的意思、释义，hand 手写的小注。 */
+  --font-display:
+    Newsreader, "Source Serif 4", Georgia, "Noto Serif",
+    "Noto Serif CJK SC", serif;
   --font-serif:
-    Georgia, "Noto Serif", "Source Serif 4",
+    "Noto Serif CJK SC", "Source Han Serif SC", "Songti SC",
+    SimSun, serif;
+  --font-hand:
+    "LXGW WenKai", "Kaiti SC", STKaiti, KaiTi,
     "Noto Serif CJK SC", serif;
   --font-mono:
     ui-monospace, "SF Mono", "JetBrains Mono", Menlo,

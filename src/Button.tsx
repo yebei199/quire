@@ -1,5 +1,5 @@
 // 按钮与图标按钮。形状一律是胶囊（rounded-full），同信息流的操作胶囊；高度三档见 control.ts。
-// 变体按分量排：primary（一屏至多一个，强调色实底、纸色字；悬停、按下往墨色调深一档，字的对比只升不降）、secondary（边栏色底、细线框、墨色字）、
+// 变体按分量排：ink（墨色实底、纸色字：读东西的页面与卡片上的主操作，不和正文里的强调色争；一处用了它就不再用 primary）、primary（一屏至多一个，强调色实底、纸色字；悬停、按下往墨色调深一档，字的对比只升不降）、secondary（边栏色底、细线框、墨色字）、
 // ghost（只有字，悬停叠墨色；卡片与工具栏里的大多数操作）、danger（屏蔽、删除这类改不回来的：警示色字，悬停淡警示色底）、
 // link（行内的文字按钮）、media（画在视频上的：白字、白色叠层与白的焦点环）。开关式的（收藏、看完了）给 aria-pressed：按着是强调色淡底、强调色字与框（control.ts 的 PRESSED），
 // 不改字重（不让一行挪位）。
@@ -24,6 +24,7 @@ import { Spinner } from './Spinner.tsx';
 const BASE = `focus-ring relative inline-flex shrink-0 cursor-pointer items-center justify-center gap-2 rounded-full border border-transparent whitespace-nowrap no-underline transition-[background-color,color,border-color] duration-150 select-none ${DISABLED} ${ICON}`;
 
 const variant = {
+  ink: 'bg-ink font-semibold text-paper not-disabled:hover:bg-ink/88 not-disabled:active:bg-ink/76',
   primary:
     'bg-accent font-semibold text-paper not-disabled:hover:bg-[color-mix(in_oklab,var(--color-accent)_88%,var(--color-ink))] not-disabled:active:bg-[color-mix(in_oklab,var(--color-accent)_76%,var(--color-ink))]',
   secondary:
@@ -117,6 +118,7 @@ const square = cva(
         ghost: variant.ghost,
         secondary: variant.secondary,
         primary: variant.primary,
+        ink: variant.ink,
         danger: variant.danger,
         media: variant.media,
       },

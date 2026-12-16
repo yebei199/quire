@@ -330,20 +330,23 @@ test('a split word reads as the whole word and then its notes, not as fragments'
   const el = render(
     h(WordParts, {
       parts: [
-        { text: 'trans', note: '穿过' },
-        { text: 'par', note: '显现' },
-        { text: 'ent' },
+        { text: 'suc', note: '向下' },
+        { text: 'cumb', note: '躺倒' },
       ],
+      conclusion: '撑不住了',
+      lang: 'en',
+      noteLang: 'zh',
     }),
   );
-  for (const hidden of el.querySelectorAll('[aria-hidden]'))
+  for (const hidden of el.querySelectorAll(
+    '[aria-hidden=true]',
+  ))
     hidden.remove();
   expect(
     [...el.querySelectorAll('span')]
-      .filter((s) => s.children.length === 0)
       .map((s) => s.textContent)
       .filter(Boolean),
-  ).toEqual(['transparent', '穿过', '显现']);
+  ).toEqual(['succumb', '向下，躺倒，撑不住了']);
 });
 
 test('progress says where it is, and stays within its ends', () => {

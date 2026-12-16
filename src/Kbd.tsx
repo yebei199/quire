@@ -4,15 +4,25 @@
 import type { ComponentProps } from 'react';
 import { cn } from './cn.ts';
 
+const LOOK = {
+  cap: 'h-[22px] min-w-[22px] justify-center rounded-tight border border-current/40 px-1.5 font-sans font-medium',
+  plain: 'font-mono opacity-75',
+} as const;
+
 export function Kbd({
+  look = 'cap',
   className,
   ...props
-}: ComponentProps<'kbd'>) {
+}: ComponentProps<'kbd'> & {
+  /** cap 画成键帽；plain 只是一个淡一点的等宽字母，给一排安静的操作用。 */
+  look?: keyof typeof LOOK;
+}) {
   return (
     <kbd
       aria-hidden
       className={cn(
-        'hidden h-[22px] min-w-[22px] items-center justify-center rounded-tight border border-current/40 px-1.5 font-sans text-sm leading-none font-medium pointer-fine:inline-flex',
+        'hidden items-center text-sm leading-none pointer-fine:inline-flex',
+        LOOK[look],
         className,
       )}
       {...props}

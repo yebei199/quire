@@ -1,6 +1,6 @@
 # quire
 
-React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, HoverCard (one card shared by hundreds of inline triggers; a bottom sheet on touch), Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, RangeSlider, Switch, Checkbox, Badge, Pill, Avatar, Card, WordParts, Kbd, Progress, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
+React UI primitives on Radix and Tailwind CSS v4: Button, Menu, ContextMenu, Popover, HoverCard (one card shared by hundreds of inline triggers; a bottom sheet on touch), Dialog (centre, bottom sheet, side, reading panel), Select, Combobox, Tabs, Segmented, Input and Field, NumberField, RangeSlider, Switch, Checkbox, Badge, Pill, Avatar, Card, WordParts (a word annotated by hand, part by part), WordTree (words branching from a shared root), Kbd, Progress, Skeleton, Spinner, Toast, Tooltip and more, with light and dark design tokens, one focus ring and three control heights.
 
 Each component is its own module (no barrel file). Components are TypeScript source (`.tsx`), so your bundler compiles them; there is no build step and no npm release.
 
@@ -36,6 +36,8 @@ Tokens (colours, fonts, control heights, radii, shadows, animations, the `focus-
 ```
 
 To change a token (the font stack, the accent colour, a radius), redeclare it after the import, for example `@theme { --font-sans: "Inter", system-ui, sans-serif; }`; the default font is the system stack.
+
+Three font roles are for words being studied, and fall back to system fonts until you set them: `--font-display` (the large word), `--font-serif` (Chinese meanings) and `--font-hand` (handwritten notes). WordParts and WordTree measure the text and lay it out again when a web font arrives.
 
 It also defines three marks for running text, usable on any inline element: `mark-underline`, `mark-highlight` (a highlighter stroke over the lower half of the letters) and `mark-selected`.
 

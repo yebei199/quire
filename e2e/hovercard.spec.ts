@@ -31,7 +31,7 @@ async function show(page: Page, name: string) {
 }
 
 for (const scheme of SCHEMES)
-  for (const name of ['transparent', '約束'])
+  for (const name of ['succumb', '約束'])
     test(`hover card open on ${name} (${scheme})`, async ({
       page,
     }) => {
@@ -52,11 +52,11 @@ test('resting opens it without moving focus, the way into the card keeps it, lea
   page,
 }) => {
   await open(page, 'light');
-  await show(page, 'transparent');
-  const it = card(page, 'transparent');
-  await word(page, 'transparent').hover();
+  await show(page, 'succumb');
+  const it = card(page, 'succumb');
+  await word(page, 'succumb').hover();
   await expect(it).toBeVisible();
-  await expect(word(page, 'transparent')).toHaveAttribute(
+  await expect(word(page, 'succumb')).toHaveAttribute(
     'aria-expanded',
     'true',
   );
@@ -78,11 +78,11 @@ test('opening does not move the text around it', async ({
   page,
 }) => {
   await open(page, 'light');
-  await show(page, 'transparent');
+  await show(page, 'succumb');
   const next = word(page, 'countless');
   const before = await next.boundingBox();
-  await word(page, 'transparent').hover();
-  await expect(card(page, 'transparent')).toBeVisible();
+  await word(page, 'succumb').hover();
+  await expect(card(page, 'succumb')).toBeVisible();
   expect(await next.boundingBox()).toEqual(before);
 });
 
@@ -134,9 +134,9 @@ test('keyboard: Tab rests on a word to open it, Enter goes in, Escape comes back
   page,
 }) => {
   await open(page, 'light');
-  await show(page, 'transparent');
-  const first = word(page, 'transparent');
-  const it = card(page, 'transparent');
+  await show(page, 'succumb');
+  const first = word(page, 'succumb');
+  const it = card(page, 'succumb');
   await first.focus();
   // 由脚本聚焦不一定算键盘走到；来回 Tab 一次就是。
   await page.keyboard.press('Tab');
@@ -163,19 +163,94 @@ test('keyboard: Tab rests on a word to open it, Enter goes in, Escape comes back
   await expect(card(page, 'countless')).toBeVisible();
 });
 
-test('a split word is serif by default and takes the font it is given', async ({
+/** 在「卡片的边界」那块里指着一个词，量卡片、词、边界各在哪。 */
+async function bounded(
+  page: Page,
+  name: string,
+  size: { width?: string; height?: string } = {},
+) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await open(page, 'light');
+  const paper = page.getByRole('note', {
+    name: '卡片的边界',
+  });
+  await paper.evaluate((el, size) => {
+    Object.assign(el.style, size);
+    el.scrollIntoView({ block: 'center' });
+  }, size);
+  const trigger = paper.getByRole('button', {
+    name,
+    exact: true,
+  });
+  await trigger.hover();
+  await expect(card(page, name)).toBeVisible();
+  await page.waitForTimeout(300);
+  const edges = async (l: ReturnType<Page['locator']>) => {
+    const b = await l.boundingBox();
+    if (!b) throw new Error('not on the page');
+    return {
+      left: b.x,
+      top: b.y,
+      right: b.x + b.width,
+      bottom: b.y + b.height,
+    };
+  };
+  const it = await edges(card(page, name));
+  const word = await edges(trigger);
+  // 不管边界怎样，都不盖住指着的词，也不出视口。
+  expect(
+    it.top >= word.bottom || it.bottom <= word.top,
+  ).toBe(true);
+  expect(it.left).toBeGreaterThanOrEqual(0);
+  expect(it.top).toBeGreaterThanOrEqual(0);
+  expect(it.right).toBeLessThanOrEqual(1600);
+  expect(it.bottom).toBeLessThanOrEqual(1000);
+  return { it, word, paper: await edges(paper) };
+}
+
+for (const name of ['first', 'second', 'third', 'fourth'])
+  test(`the card stays inside its boundary, pointing at the ${name} corner`, async ({
+    page,
+  }) => {
+    const { it, paper } = await bounded(page, name);
+    expect(it.left).toBeGreaterThanOrEqual(paper.left);
+    expect(it.right).toBeLessThanOrEqual(paper.right);
+    expect(it.top).toBeGreaterThanOrEqual(paper.top);
+    expect(it.bottom).toBeLessThanOrEqual(paper.bottom);
+    if (name === 'fourth')
+      await shot(page, 'card-bounded', false, true);
+  });
+
+test('a boundary narrower than the card narrows the card; one too narrow to read in is ignored', async ({
   page,
 }) => {
-  await open(page, 'light');
-  const font = (notes: string) =>
-    page
-      .getByRole('region', { name: /拆词/ })
-      .locator('div', { hasText: new RegExp(`^${notes}`) })
-      .last()
-      .evaluate((el) => getComputedStyle(el).fontFamily);
-  expect(await font('transparent')).toContain('serif');
-  expect(await font('transparent')).toContain('Georgia');
-  expect(await font('約束')).toContain('Noto Sans CJK JP');
+  const narrow = await bounded(page, 'second', {
+    width: '340px',
+  });
+  expect(narrow.it.left).toBeGreaterThanOrEqual(
+    narrow.paper.left,
+  );
+  expect(narrow.it.right).toBeLessThanOrEqual(
+    narrow.paper.right,
+  );
+  const sliver = await bounded(page, 'second', {
+    width: '200px',
+  });
+  expect(sliver.it.right - sliver.it.left).toBeCloseTo(
+    460,
+    0,
+  );
+});
+
+test('a word at the bottom of a boundary too short for the card: the card leaves it up or down, never sideways', async ({
+  page,
+}) => {
+  const { it, paper } = await bounded(page, 'fourth', {
+    height: '110px',
+  });
+  expect(it.left).toBeGreaterThanOrEqual(paper.left);
+  expect(it.right).toBeLessThanOrEqual(paper.right);
+  expect(it.bottom - it.top).toBeGreaterThan(150);
 });
 
 const PHONE: BrowserContextOptions = {
@@ -223,13 +298,13 @@ test.describe('on a touch screen', () => {
     page,
   }) => {
     await open(page, 'light');
-    await show(page, 'transparent');
-    await word(page, 'transparent').tap();
-    await expect(card(page, 'transparent')).toBeVisible();
+    await show(page, 'succumb');
+    await word(page, 'succumb').tap();
+    await expect(card(page, 'succumb')).toBeVisible();
     await page.waitForTimeout(500);
     await word(page, 'countless').tap();
     await expect(card(page, 'countless')).toBeVisible();
-    await expect(card(page, 'transparent')).toBeHidden();
+    await expect(card(page, 'succumb')).toBeHidden();
     await page.waitForTimeout(500);
     await page.touchscreen.tap(195, 40);
     await expect(card(page, 'countless')).toBeHidden();
@@ -239,9 +314,9 @@ test.describe('on a touch screen', () => {
     page,
   }) => {
     await open(page, 'light');
-    await show(page, 'transparent');
-    await word(page, 'transparent').tap();
-    const it = card(page, 'transparent');
+    await show(page, 'succumb');
+    await word(page, 'succumb').tap();
+    const it = card(page, 'succumb');
     await expect(it).toBeVisible();
     await page.waitForTimeout(500);
     const cdp = await page.context().newCDPSession(page);
@@ -291,9 +366,9 @@ test.describe('on a touch screen', () => {
     await expect(page.getByRole('dialog')).toBeVisible();
     expect(await animation()).toBe('none');
     await page.goto('/');
-    await show(page, 'transparent');
-    await word(page, 'transparent').tap();
-    await expect(card(page, 'transparent')).toBeVisible();
+    await show(page, 'succumb');
+    await word(page, 'succumb').tap();
+    await expect(card(page, 'succumb')).toBeVisible();
     expect(await animation()).toBe('none');
   });
 });

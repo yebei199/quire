@@ -1,5 +1,9 @@
 // 样本页：读正文时用的几样（悬停卡片、三种标记、拆词、键帽、进度条）。句子与释义都是为样本写的。
-import { useState } from 'react';
+import {
+  type ComponentProps,
+  useRef,
+  useState,
+} from 'react';
 import { Button } from '../src/Button.tsx';
 import {
   HoverCard,
@@ -13,10 +17,12 @@ import {
   type WordPart,
   WordParts,
 } from '../src/WordParts.tsx';
+import { WordTree } from '../src/WordTree.tsx';
 import { Row, Section } from './kit.tsx';
 
 interface Entry {
   readonly parts: readonly WordPart[];
+  readonly conclusion?: string;
   readonly sound: string;
   readonly kind: string;
   readonly mean: string;
@@ -32,19 +38,18 @@ const JA =
   "font-[family-name:'Noto_Sans_CJK_JP','Hiragino_Sans','Yu_Gothic',sans-serif]";
 
 const ENTRIES: Readonly<Record<string, Entry>> = {
-  transparent: {
+  succumb: {
     parts: [
-      { text: 'trans', note: '穿过' },
-      { text: 'par', note: '显现' },
-      { text: 'ent', note: '……的' },
+      { text: 'suc', note: '向下' },
+      { text: 'cumb', note: '躺倒' },
     ],
-    sound: '/trænsˈpærənt/',
-    kind: '形容词',
-    mean: '透明的，看得穿的',
+    conclusion: '撑不住了',
+    sound: '/səˈkʌm/',
+    kind: 'v.',
+    mean: '屈服，抵挡不住',
     use: [
-      ['搭配', 'transparent glass', '透明玻璃'],
-      ['同根', 'apparent', '明显的'],
-      ['反义', 'opaque', '不透光的'],
+      ['也是“躺”', 'incumbent', '现任的'],
+      ['比较', 'yield', '让步，语气中性'],
     ],
   },
   suspended: {
@@ -53,21 +58,23 @@ const ENTRIES: Readonly<Record<string, Entry>> = {
       { text: 'pend', note: '悬挂' },
       { text: 'ed', note: '被……的' },
     ],
+    conclusion: '吊在那里',
     sound: '/səˈspendɪd/',
-    kind: '形容词',
+    kind: 'adj.',
     mean: '悬着的，悬浮的',
     use: [
       ['搭配', 'suspended in water', '悬浮在水里'],
-      ['同根', 'pendulum', '钟摆'],
+      ['也是“挂”', 'pendulum', '钟摆'],
     ],
   },
   約束: {
     parts: [
       { text: '約', note: '约定' },
-      { text: '束', note: '束，捆住' },
+      { text: '束', note: '捆住' },
     ],
+    conclusion: '说定的事',
     sound: 'やくそく',
-    kind: '名词，する动词',
+    kind: '名词',
     mean: '约定，承诺',
     use: [
       ['搭配', '約束を守る', '守约'],
@@ -97,24 +104,19 @@ function Details({
   return (
     <>
       <HoverCardBody>
-        <div className='flex flex-wrap items-start gap-x-5 gap-y-2'>
-          <WordParts
-            parts={e.parts}
-            {...(e.ja ? { lang: 'ja', className: JA } : {})}
-          />
-          <p className='m-0 pt-2 text-sm leading-relaxed text-ink-3'>
-            {e.sound && (
-              <span
-                className='block'
-                lang={e.ja ? 'ja' : 'en'}
-              >
-                {e.sound}
-              </span>
-            )}
-            {e.kind}
-          </p>
-        </div>
-        <p className='m-0 mt-3 text-xl font-bold'>
+        <WordParts
+          parts={e.parts}
+          conclusion={e.conclusion}
+          noteLang='zh'
+          aside={
+            <>
+              {e.sound} <i>{e.kind}</i>
+            </>
+          }
+          lang={e.ja ? 'ja' : 'en'}
+          className={e.ja ? `font-normal ${JA}` : undefined}
+        />
+        <p className='m-0 mt-5 font-serif text-[27px] leading-snug font-bold'>
           {e.mean}
         </p>
         {e.use.length > 0 && (
@@ -139,20 +141,20 @@ function Details({
       </HoverCardBody>
       <HoverCardFooter>
         <Button
-          variant='primary'
+          variant='ink'
           aria-keyshortcuts='S'
           onClick={onClose}
         >
           收进列表
-          <Kbd>S</Kbd>
+          <Kbd look='plain'>S</Kbd>
         </Button>
         <Button variant='ghost' aria-keyshortcuts='K'>
           我认识
-          <Kbd>K</Kbd>
+          <Kbd look='plain'>K</Kbd>
         </Button>
         <Button variant='ghost' aria-keyshortcuts='P'>
           读音
-          <Kbd>P</Kbd>
+          <Kbd look='plain'>P</Kbd>
         </Button>
       </HoverCardFooter>
     </>
@@ -167,6 +169,42 @@ const W = ({ w, seen }: { w: string; seen?: boolean }) => (
     {w}
   </HoverCardTrigger>
 );
+
+/** 卡片留在纸里：右边那一栏不被盖住。纸有多高、多宽由测试改。 */
+function Bounded({ box }: { box: HTMLElement | null }) {
+  const paper = useRef<HTMLDivElement>(null);
+  return (
+    <div className='mt-6 flex gap-4'>
+      <HoverCard
+        label={(w) => `「${w}」的释义`}
+        card={(w, close) => (
+          <Details word={w} onClose={close} />
+        )}
+        container={box}
+        boundary={paper}
+      >
+        <div
+          ref={paper}
+          role='note'
+          aria-label='卡片的边界'
+          className='flex h-[420px] w-[500px] max-w-full flex-none flex-col justify-between rounded-control border border-dashed border-line p-3 text-[19px]'
+        >
+          <span className='flex justify-between'>
+            <W w='first' />
+            <W w='second' />
+          </span>
+          <span className='flex justify-between'>
+            <W w='third' />
+            <W w='fourth' />
+          </span>
+        </div>
+      </HoverCard>
+      <p className='m-0 min-w-0 text-sm text-ink-3 max-sm:hidden'>
+        旁边的一栏：虚线框是边界，卡片不盖到这里。
+      </p>
+    </div>
+  );
+}
 
 export function Reading({
   box,
@@ -190,9 +228,9 @@ export function Reading({
           className='max-w-[640px] text-[19px] leading-[1.8]'
         >
           <p className='m-0 mb-5' lang='en'>
-            Pond water looks <W w='transparent' /> in a
-            glass, but hold it up to the window and you will
-            see <W w='countless' /> green specks{' '}
+            Most algae <W w='succumb' /> in the dark, but
+            hold a jar of pond water up to the window and
+            you will see <W w='countless' /> green specks{' '}
             <W w='suspended' seen /> in it. Each speck is a{' '}
             <W w='colony' seen /> of cells, and by evening
             most of them have <W w='drifted' /> down to the{' '}
@@ -225,6 +263,192 @@ export function Reading({
           </p>
         </article>
       </HoverCard>
+      <Bounded box={box} />
+    </Section>
+  );
+}
+
+/** 拆词的几种边角：一段、没拆、段短注长、注很长、词很长、日文。 */
+const CASES: readonly (readonly [
+  string,
+  ComponentProps<typeof WordParts>,
+])[] = [
+  [
+    '两段与结论',
+    {
+      parts: entry('succumb').parts,
+      conclusion: '撑不住了',
+      aside: '/səˈkʌm/',
+    },
+  ],
+  [
+    '只有一段',
+    { parts: [{ text: 'duo', note: '两个，一对' }] },
+  ],
+  ['没有分段', { parts: [{ text: 'glimpse' }] }],
+  [
+    '段短注长',
+    {
+      parts: [
+        { text: 'a', note: '表示加强' },
+        { text: 'b', note: '离开，脱离' },
+        { text: 'ate', note: '做这个动作' },
+      ],
+      conclusion: '慢慢减弱',
+    },
+  ],
+  [
+    '注上下错开',
+    {
+      parts: [
+        { text: 'photo', note: '光，光线' },
+        { text: 'syn', note: '一起，放到一块儿' },
+        { text: 'thesis', note: '放，安置' },
+      ],
+      conclusion: '用光合成',
+    },
+  ],
+  [
+    '注很长',
+    {
+      parts: [
+        { text: 'ob', note: '朝着、迎面挡在前面的意思' },
+        {
+          text: 'struct',
+          note: '堆起来、搭起来，后来指建造一样东西',
+        },
+      ],
+      conclusion: '在路上堆东西，把路堵住了',
+    },
+  ],
+  [
+    '词很长',
+    {
+      parts: [
+        { text: 'counter', note: '反着' },
+        { text: 're', note: '回' },
+        { text: 'volu', note: '转' },
+        { text: 'tion', note: '名词' },
+        { text: 'ary', note: '……的' },
+      ],
+      aside: '/ˌkaʊntəˌrevəˈluːʃənəri/',
+    },
+  ],
+  [
+    '日文两个字',
+    {
+      parts: entry('約束').parts,
+      conclusion: '说定的事',
+      aside: 'やくそく',
+      lang: 'ja',
+      className: `font-normal ${JA}`,
+    },
+  ],
+];
+
+const TREES: readonly (readonly [
+  string,
+  ComponentProps<typeof WordTree>,
+])[] = [
+  [
+    '三支',
+    {
+      root: { text: 'cumb', note: '躺，倒' },
+      aside: '/səˈkʌm/',
+      branches: [
+        {
+          word: 'incumbent',
+          affix: 'in-',
+          affixNote: '在上面',
+          gloss: '坐在位子上的 → 现任的',
+        },
+        {
+          word: 'succumb',
+          affix: 'suc-',
+          affixNote: '向下',
+          gloss: '倒下去 → 屈服',
+          current: true,
+        },
+        {
+          word: 'recumbent',
+          affix: 're-',
+          affixNote: '往后',
+          gloss: '往后躺着的',
+        },
+      ],
+    },
+  ],
+  [
+    '两支',
+    {
+      root: { text: 'pend', note: '悬挂' },
+      branches: [
+        {
+          word: 'suspend',
+          affix: 'sus-',
+          affixNote: '在下面',
+          gloss: '吊着 → 暂停',
+          current: true,
+        },
+        {
+          word: 'pendulum',
+          affix: '-ulum',
+          affixNote: '小东西',
+          gloss: '挂着摆的小东西 → 钟摆',
+        },
+      ],
+    },
+  ],
+  [
+    '四支，字长',
+    {
+      root: { text: 'struct', note: '堆，建造' },
+      branches: [
+        {
+          word: 'construction',
+          affix: 'con-',
+          affixNote: '一起',
+          gloss:
+            '堆到一起 → 建造，也指建成的东西与句子的构造',
+        },
+        {
+          word: 'obstruct',
+          affix: 'ob-',
+          affixNote: '迎面挡着',
+          gloss: '在路上堆东西 → 堵住',
+          current: true,
+        },
+        {
+          word: 'infrastructure',
+          affix: 'infra-',
+          affixNote: '在下面',
+          gloss: '底下的建筑 → 基础设施',
+        },
+        {
+          word: 'instruct',
+          affix: 'in-',
+          affixNote: '往里',
+          gloss: '往里搭 → 教，指示',
+        },
+      ],
+    },
+  ],
+];
+
+export function Trees() {
+  return (
+    <Section
+      title='词根树 WordTree'
+      use='几个词共有的一部分，分出 2–4 支；正在看的那个枝条粗、字大。窄的地方竖着长。'
+    >
+      {TREES.map(([name, props]) => (
+        <div key={name} className='max-w-[412px]'>
+          <p className='m-0 mb-3 text-sm text-ink-3'>
+            {name}
+          </p>
+          <WordTree noteLang='zh' lang='en' {...props} />
+        </div>
+      ))}
     </Section>
   );
 }
@@ -234,34 +458,13 @@ export function Words() {
   return (
     <Section
       title='拆词 WordParts · 键帽 Kbd · 进度条 Progress'
-      use='拆词把一个词按词根或单字排开，读屏念完整的词；键帽写在有快捷键的控件上，触屏不显示；进度条是有头有尾的事走到哪。'
+      use='拆词在词下面画出各段、写上意思；键帽写在有快捷键的控件上，触屏不显示；进度条是有头有尾的事走到哪。'
     >
-      <Row name='三段'>
-        <WordParts
-          parts={entry('transparent').parts}
-          lang='en'
-        />
-      </Row>
-      <Row name='放不下就折行'>
-        <WordParts
-          lang='en'
-          className='max-w-[260px]'
-          parts={[
-            { text: 'counter', note: '反着' },
-            { text: 're', note: '回' },
-            { text: 'volu', note: '转' },
-            { text: 'tion', note: '名词' },
-            { text: 'ary', note: '……的' },
-          ]}
-        />
-      </Row>
-      <Row name='日文'>
-        <WordParts
-          parts={entry('約束').parts}
-          lang='ja'
-          className={`text-[42px] ${JA}`}
-        />
-      </Row>
+      {CASES.map(([name, props]) => (
+        <Row key={name} name={name}>
+          <WordParts noteLang='zh' lang='en' {...props} />
+        </Row>
+      ))}
       <Row name='键帽'>
         <Button variant='primary'>
           想起来了 <Kbd>2</Kbd>
