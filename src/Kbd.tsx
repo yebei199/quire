@@ -6,7 +6,7 @@ import { cn } from './cn.ts';
 
 const LOOK = {
   cap: 'h-[22px] min-w-[22px] justify-center rounded-tight border border-current/40 px-1.5 font-sans font-medium',
-  plain: 'font-mono opacity-75',
+  plain: 'font-mono opacity-85',
 } as const;
 
 export function Kbd({

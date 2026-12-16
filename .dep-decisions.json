@@ -1,0 +1,14 @@
+{
+  "node:lucide-react": {
+    "version": "1.93.0",
+    "verdict": "upgrade",
+    "reason": "兼容小版本，用户长期同意",
+    "date": "2026-12-17"
+  },
+  "node:radix-ui": {
+    "version": "1.9.0",
+    "verdict": "decline",
+    "reason": "以后再说：2026-12-17 发布才一小时，安装用的镜像还没有；镜像同步后再升",
+    "date": "2026-12-17"
+  }
+}
